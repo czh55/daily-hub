@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-10-13 21:52:34",
-  "date": "2026-10-13",
+  "generated_at": "2026-10-19 21:55:57",
+  "date": "2026-10-19",
   "pages": [
     {
       "id": "daily-photos",
@@ -313,6 +313,22 @@
         "image"
       ],
       "facets": "进出 · 文字 · 图片"
+    },
+    {
+      "id": "anything-criticism",
+      "name": "Anything Criticism",
+      "url": "https://chenzhiheng.cn/anything-criticism/",
+      "description": "评鉴好坏 · 跨类别的判断标准",
+      "snippet": "判断好坏",
+      "error": "",
+      "updated_at": "标题: 评鉴 · 判断好坏",
+      "room": "study",
+      "track": "culture",
+      "flow": "loop",
+      "media": [
+        "text"
+      ],
+      "facets": "进出 · 文字"
     }
   ]
 }

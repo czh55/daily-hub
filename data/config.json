@@ -204,6 +204,17 @@
       "track": "culture",
       "flow": "loop",
       "media": ["text", "image"]
+    },
+    {
+      "id": "anything-criticism",
+      "name": "Anything Criticism",
+      "url": "https://chenzhiheng.cn/anything-criticism/",
+      "emoji": "⚖️",
+      "description": "评鉴好坏 · 跨类别的判断标准",
+      "room": "study",
+      "track": "culture",
+      "flow": "loop",
+      "media": ["text"]
     }
   ]
 }

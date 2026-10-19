@@ -238,6 +238,17 @@ export const CONTENTS = {
     media: ["text", "image"],
     fallback: "一周只追一个主题，读透了，再画成一张脉络图。",
   },
+  "anything-criticism": {
+    id: "anything-criticism",
+    name: "评鉴",
+    description: "判断好坏 · 跨类别标准",
+    url: "https://chenzhiheng.cn/anything-criticism/",
+    rooms: ["study"],
+    track: "culture",
+    flow: "loop",
+    media: ["text"],
+    fallback: "饭菜、空间、图像、叙事和说话，用同一套眼光判断好坏。",
+  },
   "my-pipeline": {
     id: "my-pipeline",
     name: "流水线章程",
@@ -427,9 +438,9 @@ export const DAY_STOPS = [
     via: [[-2.6, -3.5]],
     camera: [ -0.8, 4.3, -1.5 ],
     lookAt: [ -3.2, 0.85, -3.4 ],
-    contentIds: ["english-system", "language-paraphrase", "express-system", "bear2cursor", "daily-design", "weekly-topic"],
+    contentIds: ["english-system", "language-paraphrase", "express-system", "bear2cursor", "daily-design", "weekly-topic", "anything-criticism"],
     narrative:
-      "换口气。英语四模块把嘴打开，表达系统接着练。再迁一条旧笔记，看一组配色和留白。",
+      "换口气。英语四模块把嘴打开，表达系统接着练。再迁一条旧笔记，看一组配色和留白，练一眼判断好坏。",
   },
   {
     id: "lunch",
