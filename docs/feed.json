@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-10-19 21:55:57",
-  "date": "2026-10-19",
+  "generated_at": "2026-11-11 16:54:58",
+  "date": "2026-11-11",
   "pages": [
     {
       "id": "daily-photos",
@@ -329,6 +329,23 @@
         "text"
       ],
       "facets": "进出 · 文字"
+    },
+    {
+      "id": "substack-notes",
+      "name": "Substack Notes",
+      "url": "https://chenzhiheng.cn/substack-notes/",
+      "description": "Substack 札记 · 精读笔记与理性分析长图",
+      "snippet": "日常 Substack 阅读积累：每篇文章产出一份精读笔记和一张理性分析长图。",
+      "error": "",
+      "updated_at": "标题: Substack 札记 · 每天读一篇，留下能用的判断",
+      "room": "study",
+      "track": "culture",
+      "flow": "loop",
+      "media": [
+        "text",
+        "image"
+      ],
+      "facets": "进出 · 文字 · 图片"
     }
   ]
 }

@@ -249,6 +249,17 @@ export const CONTENTS = {
     media: ["text"],
     fallback: "饭菜、空间、图像、叙事和说话，用同一套眼光判断好坏。",
   },
+  "substack-notes": {
+    id: "substack-notes",
+    name: "Substack 札记",
+    description: "精读笔记 · 理性分析长图",
+    url: "https://chenzhiheng.cn/substack-notes/",
+    rooms: ["study"],
+    track: "culture",
+    flow: "loop",
+    media: ["text", "image"],
+    fallback: "每天读一篇 Substack，留下能用的判断。",
+  },
   "my-pipeline": {
     id: "my-pipeline",
     name: "流水线章程",
@@ -438,9 +449,9 @@ export const DAY_STOPS = [
     via: [[-2.6, -3.5]],
     camera: [ -0.8, 4.3, -1.5 ],
     lookAt: [ -3.2, 0.85, -3.4 ],
-    contentIds: ["english-system", "language-paraphrase", "express-system", "bear2cursor", "daily-design", "weekly-topic", "anything-criticism"],
+    contentIds: ["english-system", "language-paraphrase", "express-system", "bear2cursor", "daily-design", "weekly-topic", "anything-criticism", "substack-notes"],
     narrative:
-      "换口气。英语四模块把嘴打开，表达系统接着练。再迁一条旧笔记，看一组配色和留白，练一眼判断好坏。",
+      "换口气。英语四模块把嘴打开，表达系统接着练。再迁一条旧笔记，读一篇 Substack，看一组配色和留白，练一眼判断好坏。",
   },
   {
     id: "lunch",

@@ -215,6 +215,17 @@
       "track": "culture",
       "flow": "loop",
       "media": ["text"]
+    },
+    {
+      "id": "substack-notes",
+      "name": "Substack Notes",
+      "url": "https://chenzhiheng.cn/substack-notes/",
+      "emoji": "📰",
+      "description": "Substack 札记 · 精读笔记与理性分析长图",
+      "room": "study",
+      "track": "culture",
+      "flow": "loop",
+      "media": ["text", "image"]
     }
   ]
 }
