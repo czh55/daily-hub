@@ -501,7 +501,7 @@ function buildStudy(THREE, house, mats) {
     shelf.add(book);
   }
   shelf.position.set(0.85, 0, -1.85);
-  mark(shelf, { type: "hotspot", roomId: "study", track: "voice", contentIds: ["english-system", "language-paraphrase", "express-system"] });
+  mark(shelf, { type: "hotspot", roomId: "study", track: "voice", contentIds: ["english-system", "language-paraphrase", "express-system", "shuotou"] });
   g.add(shelf);
 
   const board = box(THREE, 1.05, 0.7, 0.03, mats.plasterDark, 1.95, 1.45, -0.2);

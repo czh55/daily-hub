@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-11 16:54:58",
-  "date": "2026-11-11",
+  "generated_at": "2026-11-15 23:44:46",
+  "date": "2026-11-15",
   "pages": [
     {
       "id": "daily-photos",
@@ -346,6 +346,22 @@
         "image"
       ],
       "facets": "进出 · 文字 · 图片"
+    },
+    {
+      "id": "shuotou",
+      "name": "Shuotou",
+      "url": "https://chenzhiheng.cn/shuotou/",
+      "description": "说透 · 用自己的话讲透",
+      "snippet": "把生活原材料练成有结构的看法。笔记是别人的理解，说透才是你的。",
+      "error": "",
+      "updated_at": "标题: 说透 · 用自己的话讲透",
+      "room": "study",
+      "track": "voice",
+      "flow": "loop",
+      "media": [
+        "text"
+      ],
+      "facets": "进出 · 文字"
     }
   ]
 }

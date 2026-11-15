@@ -172,6 +172,17 @@ export const CONTENTS = {
     media: ["text", "audio"],
     fallback: "先控情绪，再热嘴，按场景开口，卡壳时回补结构与氛围。",
   },
+  shuotou: {
+    id: "shuotou",
+    name: "说透",
+    description: "用自己的话讲透",
+    url: "https://chenzhiheng.cn/shuotou/",
+    rooms: ["study"],
+    track: "voice",
+    flow: "loop",
+    media: ["text"],
+    fallback: "把生活原材料写成有结构的看法，笔记是别人的，说透才是你的。",
+  },
   "daily-tech-learning": {
     id: "daily-tech-learning",
     name: "技术学习",
@@ -449,9 +460,9 @@ export const DAY_STOPS = [
     via: [[-2.6, -3.5]],
     camera: [ -0.8, 4.3, -1.5 ],
     lookAt: [ -3.2, 0.85, -3.4 ],
-    contentIds: ["english-system", "language-paraphrase", "express-system", "bear2cursor", "daily-design", "weekly-topic", "anything-criticism", "substack-notes"],
+    contentIds: ["english-system", "language-paraphrase", "express-system", "shuotou", "bear2cursor", "daily-design", "weekly-topic", "anything-criticism", "substack-notes"],
     narrative:
-      "换口气。英语四模块把嘴打开，表达系统接着练。再迁一条旧笔记，读一篇 Substack，看一组配色和留白，练一眼判断好坏。",
+      "换口气。英语四模块把嘴打开，表达系统接着练，再写一篇说透。迁一条旧笔记，读一篇 Substack，看一组配色和留白，练一眼判断好坏。",
   },
   {
     id: "lunch",

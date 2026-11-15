@@ -226,6 +226,17 @@
       "track": "culture",
       "flow": "loop",
       "media": ["text", "image"]
+    },
+    {
+      "id": "shuotou",
+      "name": "Shuotou",
+      "url": "https://chenzhiheng.cn/shuotou/",
+      "emoji": "💬",
+      "description": "说透 · 用自己的话讲透",
+      "room": "study",
+      "track": "voice",
+      "flow": "loop",
+      "media": ["text"]
     }
   ]
 }

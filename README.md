@@ -12,7 +12,7 @@
 | 卫生间 | 07:25 洗漱 | 生活场景 |
 | 厨房 | 07:50 早餐 / 19:00 晚饭 | 生活场景 |
 | 餐厅 | 08:15 早餐听播客 | 播客记录 / 才岁播客 |
-| 书房 | 上午：算法、面试、技术、流水线、语言、笔记、审美、每周主题、评鉴、Substack 阅读 | 算法 / 面试口述 / 表达系统 / 技术学习 / My Pipeline / 语言 / 英语四模块 / Bear2Cursor / 审美训练 / 每周主题 / 评鉴 / Substack 札记 |
+| 书房 | 上午：算法、面试、技术、流水线、语言、说透、笔记、审美、每周主题、评鉴、Substack 阅读 | 算法 / 面试口述 / 表达系统 / 说透 / 技术学习 / My Pipeline / 语言 / 英语四模块 / Bear2Cursor / 审美训练 / 每周主题 / 评鉴 / Substack 札记 |
 | 客厅 | 下午与夜里：音乐、视频、剧集 | 歌词 / 视频总结 / 影视分析 |
 | 阳台 | 17:40 蓝调时刻 | 旅行攻略 / 摄影 / 图片画廊 / 一百件事 |
 
@@ -53,6 +53,7 @@
 | Weekly Topic | https://chenzhiheng.cn/weekly_topic/ |
 | Anything Criticism | https://chenzhiheng.cn/anything-criticism/ |
 | Substack Notes | https://chenzhiheng.cn/substack-notes/ |
+| Shuotou | https://chenzhiheng.cn/shuotou/ |
 
 ## 项目结构
 
