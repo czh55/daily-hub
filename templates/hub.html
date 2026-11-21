@@ -14,9 +14,9 @@
     <p class="hub-desc">{{ site_description }} · <a href="./">回到房子</a></p>
   </header>
 
-  <nav class="hub-index" aria-label="按房间查找">
+  <nav class="hub-index" aria-label="按区域查找">
     {% for room in rooms %}
-    <a href="#room-{{ room.id }}">{{ room.name }}</a>
+    <a href="#zone-{{ room.id }}">{{ room.name }}</a>
     {% endfor %}
   </nav>
 
@@ -29,10 +29,11 @@
 
   <main class="hub">
     {% for room in rooms %}
-    <section class="hub-room" id="room-{{ room.id }}">
+    <section class="hub-room" id="zone-{{ room.id }}">
       <h2 class="hub-room-name">{{ room.name }}</h2>
-      <div class="hub-room-list">
+      <div class="hub-room-list hub-room-grid">
         {% for group in room.groups %}
+        <div class="hub-group" id="room-{{ group.id }}">
         <h3 class="hub-track">{{ group.name }}</h3>
         {% for page in group.pages %}
         <a href="{{ page.url }}" class="hub-card" data-flow="{{ page.flow }}" target="_blank" rel="noopener">
@@ -43,6 +44,7 @@
           <p class="card-error">{{ page.error }}</p>
         </a>
         {% endfor %}
+        </div>
         {% endfor %}
       </div>
     </section>
@@ -76,6 +78,9 @@
             next = next.nextElementSibling;
           }
           track.hidden = !visible || !track.textContent.trim();
+        });
+        document.querySelectorAll(".hub-group").forEach((group) => {
+          group.hidden = !group.querySelector(".hub-card:not([hidden])");
         });
         rooms.forEach((room) => {
           const any = room.querySelector(".hub-card:not([hidden])");

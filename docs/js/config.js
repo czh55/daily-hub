@@ -1,4 +1,7 @@
-/** 房间、一日动线、内容分类 —— 与房子构造和作者生活对齐 */
+/**
+ * 场景布局：几何、相机、一日动线。
+ * 栏目、房间名称、锚点归属都在 docs/data/sections.json，这里只管「怎么建、放在哪」。
+ */
 
 export const AUTHOR = {
   name: "志恒",
@@ -7,69 +10,10 @@ export const AUTHOR = {
   site: "https://chenzhiheng.cn",
 };
 
-/** 房间在世界坐标中的中心与范围（单位：米） */
-export const ROOMS = {
-  study: {
-    id: "study",
-    name: "书房",
-    life: "硬功 · 开口 · 修养",
-    bounds: { x: -3.7, z: -3.1, w: 4.6, d: 4.2 },
-  },
-  bedroom: {
-    id: "bedroom",
-    name: "卧室",
-    life: "一天的两端",
-    bounds: { x: -3.7, z: 0.5, w: 4.6, d: 3.0 },
-  },
-  balcony: {
-    id: "balcony",
-    name: "阳台",
-    life: "蓝调时刻",
-    bounds: { x: -3.7, z: 3.6, w: 4.6, d: 3.2 },
-  },
-  hall: {
-    id: "hall",
-    name: "玄关",
-    life: "进出的门槛",
-    bounds: { x: 1.0, z: -3.9, w: 4.8, d: 2.6 },
-  },
-  living: {
-    id: "living",
-    name: "客厅",
-    life: "声音和影像",
-    bounds: { x: 1.0, z: 1.3, w: 4.8, d: 7.8 },
-  },
-  kitchen: {
-    id: "kitchen",
-    name: "厨房",
-    life: "两次认真对待食物",
-    bounds: { x: 4.7, z: 3.4, w: 2.6, d: 3.6 },
-  },
-  dining: {
-    id: "dining",
-    name: "餐厅",
-    life: "一个人吃，耳机里有别人",
-    bounds: { x: 4.7, z: 0.3, w: 2.6, d: 2.6 },
-  },
-  bath: {
-    id: "bath",
-    name: "卫生间",
-    life: "把一天洗干净再开始",
-    bounds: { x: 4.7, z: -3.1, w: 2.6, d: 4.2 },
-  },
-};
-
-/** 书房三条线。硬功是题和工，开口是嘴，修养是眼和笔记。 */
-export const TRACKS = {
-  craft: { id: "craft", name: "硬功" },
-  voice: { id: "voice", name: "开口" },
-  culture: { id: "culture", name: "修养" },
-};
-
-export const TRACK_ORDER = ["craft", "voice", "culture"];
+export const DATA_URL = "./data/sections.json";
 
 /**
- * 内容生态坐标（与 room / track 正交）：
+ * 内容生态坐标（与房间正交）：
  * flow = 相对本人是进、出，还是先吃后吐；
  * media = 载体，可多选。
  */
@@ -90,24 +34,6 @@ export const MEDIA = {
 
 export const MEDIA_ORDER = ["text", "audio", "image", "video"];
 
-/** 进书房后，三条线落在家具上的世界坐标。 */
-export const TRACK_MARKERS = [
-  { track: "craft", position: [-4.55, 1.72, -3.18] },
-  { track: "voice", position: [-2.85, 1.72, -4.88] },
-  { track: "culture", position: [-2.35, 1.28, -1.85] },
-];
-
-export function groupIdsByTrack(ids) {
-  const groups = [];
-  for (const trackId of TRACK_ORDER) {
-    const items = ids.filter((id) => CONTENTS[id]?.track === trackId);
-    if (items.length) groups.push({ track: TRACKS[trackId], ids: items });
-  }
-  const rest = ids.filter((id) => CONTENTS[id] && !CONTENTS[id].track);
-  if (rest.length) groups.push({ track: null, ids: rest });
-  return groups;
-}
-
 export function facetLabel(content) {
   if (!content) return "";
   const parts = [];
@@ -118,247 +44,110 @@ export function facetLabel(content) {
   return parts.join(" · ");
 }
 
-export const CONTENTS = {
-  "daily-photos": {
-    id: "daily-photos",
-    name: "摄影分享",
-    description: "每日摄影作品",
-    url: "https://chenzhiheng.cn/daily-photos/",
-    rooms: ["bedroom", "balcony"],
-    flow: "out",
-    media: ["image"],
-    fallback: "墙上的光，和阳台上刚举起的那一次。",
+/** 主屋各房间在世界坐标中的中心与范围（米），以及点进房间时的相机。 */
+export const HOME_LAYOUT = {
+  tea: {
+    bounds: { x: -3.7, z: -3.1, w: 4.6, d: 4.2 },
+    camera: { position: [-0.4, 5.4, 0.2], target: [-3.7, 0.55, -3.15] },
   },
-  "image-show": {
-    id: "image-show",
-    name: "图片画廊",
-    description: "个人图片画廊 · 系列精选",
-    url: "https://chenzhiheng.cn/image_show/",
-    rooms: ["bedroom", "balcony"],
-    flow: "out",
-    media: ["image"],
-    fallback: "按系列摆开的照片，比日更更适合慢慢看。",
+  bedroom: {
+    bounds: { x: -3.7, z: 0.5, w: 4.6, d: 3.0 },
+    camera: { position: [-0.7, 5.2, 3.1], target: [-3.65, 0.5, 0.45] },
   },
-  "daily-algo": {
-    id: "daily-algo",
-    name: "算法题目",
-    description: "每日算法练习",
-    url: "https://chenzhiheng.cn/daily-algo/",
-    rooms: ["study"],
-    track: "craft",
-    flow: "loop",
-    media: ["text"],
-    fallback: "坐下第一件事，是一道会说话的题。",
+  balcony: {
+    bounds: { x: -3.7, z: 3.6, w: 4.6, d: 3.2 },
+    camera: { position: [0.2, 5.4, 1.6], target: [-3.6, 0.45, 3.55] },
   },
-  "daily-meet-question": {
-    id: "daily-meet-question",
-    name: "面试口述",
-    description: "每日面试问答 · 知识点深挖",
-    url: "https://chenzhiheng.cn/daily_meet_question/",
-    rooms: ["study"],
-    track: "craft",
-    flow: "loop",
-    media: ["text", "audio"],
-    fallback: "把一个名词拆开讲，知道名字不够，要答得出深度。",
+  hall: {
+    bounds: { x: 1.0, z: -3.9, w: 4.8, d: 2.6 },
+    camera: { position: [1.1, 5.0, -0.6], target: [1.0, 0.5, -3.85] },
   },
-  "express-system": {
-    id: "express-system",
-    name: "表达系统",
-    description: "控情绪、热嘴、按场景开口",
-    url: "https://chenzhiheng.cn/express_system/",
-    rooms: ["study"],
-    track: "voice",
-    flow: "loop",
-    media: ["text", "audio"],
-    fallback: "先控情绪，再热嘴，按场景开口，卡壳时回补结构与氛围。",
+  living: {
+    bounds: { x: 1.0, z: 1.3, w: 4.8, d: 7.8 },
+    camera: { position: [3.6, 5.6, -1.6], target: [0.7, 0.45, 1.35] },
   },
-  shuotou: {
-    id: "shuotou",
-    name: "说透",
-    description: "用自己的话讲透",
-    url: "https://chenzhiheng.cn/shuotou/",
-    rooms: ["study"],
-    track: "voice",
-    flow: "loop",
-    media: ["text"],
-    fallback: "把生活原材料写成有结构的看法，笔记是别人的，说透才是你的。",
+  kitchen: {
+    bounds: { x: 4.7, z: 3.4, w: 2.6, d: 3.6 },
+    camera: { position: [2.0, 5.0, 1.2], target: [4.65, 0.65, 3.35] },
   },
-  "daily-tech-learning": {
-    id: "daily-tech-learning",
-    name: "技术学习",
-    description: "每日技术深度总结",
-    url: "https://chenzhiheng.cn/daily-tech-learning/",
-    rooms: ["study"],
-    track: "craft",
-    flow: "loop",
-    media: ["text"],
-    fallback: "把今天新懂的那一层，写成增量知识。",
+  dining: {
+    bounds: { x: 4.7, z: 0.3, w: 2.6, d: 2.6 },
+    camera: { position: [1.8, 4.9, 2.4], target: [4.6, 0.55, 0.25] },
   },
-  "language-paraphrase": {
-    id: "language-paraphrase",
-    name: "语言学习",
-    description: "场景式英语改写",
-    url: "https://chenzhiheng.cn/language_paraphrase/",
-    rooms: ["study"],
-    track: "voice",
-    flow: "loop",
-    media: ["text"],
-    fallback: "改一句英语，像把句子重新住进场景里。",
-  },
-  "english-system": {
-    id: "english-system",
-    name: "英语四模块",
-    description: "结构化练习路径",
-    url: "https://chenzhiheng.cn/english-system/",
-    rooms: ["study"],
-    track: "voice",
-    flow: "loop",
-    media: ["text"],
-    fallback: "非实体词、话术框架、场景开口、实体词。先记词，再套框架，最后开口。",
-  },
-  bear2cursor: {
-    id: "bear2cursor",
-    name: "笔记与知识",
-    description: "知识世界旅行",
-    url: "https://chenzhiheng.cn/bear2cursor/",
-    rooms: ["study"],
-    track: "culture",
-    flow: "out",
-    media: ["text"],
-    fallback: "旧笔记被一站一站安放到地图上。",
-  },
-  "daily-design": {
-    id: "daily-design",
-    name: "审美训练",
-    description: "视觉设计师审美认知系统",
-    url: "https://chenzhiheng.cn/daily-design/",
-    rooms: ["study"],
-    track: "culture",
-    flow: "in",
-    media: ["image", "text"],
-    fallback: "先看差异，再读清单。感觉要练成判断力。",
-  },
-  "weekly-topic": {
-    id: "weekly-topic",
-    name: "每周主题",
-    description: "精读总结 · 知识脉络图",
-    url: "https://chenzhiheng.cn/weekly_topic/",
-    rooms: ["study"],
-    track: "culture",
-    flow: "loop",
-    media: ["text", "image"],
-    fallback: "一周只追一个主题，读透了，再画成一张脉络图。",
-  },
-  "anything-criticism": {
-    id: "anything-criticism",
-    name: "评鉴",
-    description: "判断好坏 · 跨类别标准",
-    url: "https://chenzhiheng.cn/anything-criticism/",
-    rooms: ["study"],
-    track: "culture",
-    flow: "loop",
-    media: ["text"],
-    fallback: "饭菜、空间、图像、叙事和说话，用同一套眼光判断好坏。",
-  },
-  "substack-notes": {
-    id: "substack-notes",
-    name: "Substack 札记",
-    description: "精读笔记 · 理性分析长图",
-    url: "https://chenzhiheng.cn/substack-notes/",
-    rooms: ["study"],
-    track: "culture",
-    flow: "loop",
-    media: ["text", "image"],
-    fallback: "每天读一篇 Substack，留下能用的判断。",
-  },
-  "my-pipeline": {
-    id: "my-pipeline",
-    name: "流水线章程",
-    description: "生活流水线 · 经验固化",
-    url: "https://chenzhiheng.cn/my_pipeline/pipelines/",
-    rooms: ["study"],
-    track: "craft",
-    flow: "out",
-    media: ["text"],
-    fallback: "把一次经历写成可复用的步骤，再跑下一遍。",
-  },
-  "audio-workshop": {
-    id: "audio-workshop",
-    name: "播客记录",
-    description: "播客知识墙",
-    url: "https://chenzhiheng.cn/audio-workshop/",
-    rooms: ["dining"],
-    flow: "in",
-    media: ["audio", "text"],
-    fallback: "早餐时，别人的思考进到这间屋子。",
-  },
-  "my-podcast": {
-    id: "my-podcast",
-    name: "才岁播客",
-    description: "十年一期",
-    url: "https://chenzhiheng.cn/my_podcast/",
-    rooms: ["dining"],
-    flow: "out",
-    media: ["audio"],
-    fallback: "每隔十年做一组系列。从才30开始，谈年龄和社会那些说不清的问题。",
-  },
-  "daily-lyric-learning": {
-    id: "daily-lyric-learning",
-    name: "音乐 / 歌词",
-    description: "每日英文歌词学习",
-    url: "https://chenzhiheng.cn/daily-lyric-learning/",
-    rooms: ["living"],
-    flow: "in",
-    media: ["audio", "text"],
-    fallback: "唱片转着，他把一句歌词拆开看。",
-  },
-  "video-notes": {
-    id: "video-notes",
-    name: "视频总结墙",
-    description: "B 站 / 小红书",
-    url: "https://chenzhiheng.cn/video-notes/",
-    rooms: ["living"],
-    flow: "loop",
-    media: ["video", "text"],
-    fallback: "别人的剪辑看完，留下自己的总结。",
-  },
-  "drama-analysis": {
-    id: "drama-analysis",
-    name: "影视记录",
-    description: "剧集剧情分析",
-    url: "https://chenzhiheng.cn/drama-analysis/",
-    rooms: ["living"],
-    flow: "loop",
-    media: ["video", "text"],
-    fallback: "一盏灯，一段剧，一层自己的读法。",
-  },
-  "tour-map": {
-    id: "tour-map",
-    name: "旅行攻略",
-    description: "世界地图",
-    url: "https://chenzhiheng.cn/tour_map/",
-    rooms: ["balcony"],
-    flow: "out",
-    media: ["text"],
-    fallback: "蓝调天色里，下一趟路开始显形。",
-  },
-  "plan-100": {
-    id: "plan-100",
-    name: "一百件事",
-    description: "退休后的一百件事",
-    url: "https://chenzhiheng.cn/plan_100/",
-    rooms: ["balcony"],
-    flow: "out",
-    media: ["text"],
-    fallback: "从日常念头里，慢慢凑齐一百件值得去做的事。",
+  bath: {
+    bounds: { x: 4.7, z: -3.1, w: 2.6, d: 4.2 },
+    camera: { position: [1.9, 4.8, -1.1], target: [4.6, 0.6, -3.1] },
   },
 };
 
 /**
- * 一日动线。via 是从上一点走到此站的走廊坐标（xz），避免穿墙。
- * 相机略俯，仍能看清房间，而不是第一人称。
+ * 工坊附楼：在主屋西南，从东往西按工位排开。
+ * 北侧是贯通走廊（半墙，方便从主屋方向看进去），南侧靠墙摆家具。
+ * 连廊从茶室南门（x = doorX）下来，进工坊北门。
  */
-export const DAY_STOPS = [
+export const WORKSHOP = {
+  eastX: -1.6,
+  bayWidth: 2.8,
+  northZ: -7.4,
+  depth: 3.2,
+  corridorZ: -7.9,
+  standZ: -8.75,
+  doorX: -3.8,
+  houseSouthZ: -5.26,
+  reserveBays: 1,
+};
+
+/** 茶室内东西向的走道，连着客厅侧的门和南门。 */
+const TEA_AISLE_Z = -3.3;
+
+export function workshopBays(roomIds) {
+  const { eastX, bayWidth, northZ, depth } = WORKSHOP;
+  return roomIds.map((id, index) => ({
+    id,
+    index,
+    bounds: {
+      x: eastX - bayWidth * (index + 0.5),
+      z: northZ - depth / 2,
+      w: bayWidth,
+      d: depth,
+    },
+  }));
+}
+
+export function workshopExtent(bayCount) {
+  const { eastX, bayWidth, northZ, depth, reserveBays } = WORKSHOP;
+  return {
+    eastX,
+    westX: eastX - bayWidth * bayCount,
+    reserveWestX: eastX - bayWidth * (bayCount + reserveBays),
+    northZ,
+    southZ: northZ - depth,
+  };
+}
+
+/** 从北偏东上方斜看工位，越过连廊顶和北侧半墙；x 偏移不能超出东山墙，否则会被墙挡住。 */
+function bayCamera(b) {
+  return {
+    position: [b.x + 1.2, 6.6, b.z + 4.2],
+    target: [b.x - 0.1, 0.5, b.z - 0.4],
+  };
+}
+
+export const GOD_VIEW = {
+  position: [8.0, 23.2, 12.6],
+  target: [-2.2, 0.15, -3.6],
+};
+
+/** 默认停在蓝调这一站。 */
+export const DEFAULT_STOP_ID = "bluehour";
+
+/**
+ * 一日动线。via 是从上一点走到此站的走廊坐标（xz），避免穿墙。
+ * anchors 可以写锚点 id，也可以直接写房间 id（= 该房间全部锚点）。
+ * 工坊站只写 roomId，站位、相机和进出工坊的路径按工位位置自动生成；
+ * 其 via 只写主屋内走到茶室门口前的那一段。
+ */
+const DAY_STOPS_SPEC = [
   {
     id: "wake",
     time: "07:00",
@@ -366,9 +155,9 @@ export const DAY_STOPS = [
     roomId: "bedroom",
     stand: [-3.5, 0.35],
     via: [],
-    camera: [ -1.6, 4.6, 2.4 ],
-    lookAt: [ -3.6, 0.7, 0.45 ],
-    contentIds: ["daily-photos", "image-show"],
+    camera: [-1.6, 4.6, 2.4],
+    lookAt: [-3.6, 0.7, 0.45],
+    anchors: ["bedroom.frames"],
     narrative:
       "窗帘缝里还是冷蓝。他坐起来，目光先落到墙上那几张照片——昨天的光，今天还在。系列画廊也在同一面墙上。",
   },
@@ -384,9 +173,9 @@ export const DAY_STOPS = [
       [1.05, -3.3],
       [4.5, -3.3],
     ],
-    camera: [ 2.2, 4.2, -1.4 ],
-    lookAt: [ 4.6, 0.8, -3.1 ],
-    contentIds: [],
+    camera: [2.2, 4.2, -1.4],
+    lookAt: [4.6, 0.8, -3.1],
+    anchors: [],
     narrative:
       "水声很短。镜子里的人还没完全醒，但一天已经开始了。这间屋子不对外分享，只负责把他洗干净。",
   },
@@ -402,9 +191,9 @@ export const DAY_STOPS = [
       [4.55, 0.3],
       [4.55, 3.4],
     ],
-    camera: [ 2.4, 4.4, 1.6 ],
-    lookAt: [ 4.65, 0.85, 3.35 ],
-    contentIds: [],
+    camera: [2.4, 4.4, 1.6],
+    lookAt: [4.65, 0.85, 3.35],
+    anchors: [],
     narrative:
       "实木台面上切开一块面包。咖啡机低低响着。这是家里最朴素的仪式，和代码无关。",
   },
@@ -415,54 +204,39 @@ export const DAY_STOPS = [
     roomId: "dining",
     stand: [4.5, 0.25],
     via: [[4.55, 0.3]],
-    camera: [ 2.1, 4.3, 2.1 ],
-    lookAt: [ 4.6, 0.75, 0.25 ],
-    contentIds: ["audio-workshop", "my-podcast"],
+    camera: [2.1, 4.3, 2.1],
+    lookAt: [4.6, 0.75, 0.25],
+    anchors: ["dining.table"],
     narrative:
       "一个人吃，耳机里有别人的思考，桌上也放着他自己十年一期的系列。听完别人，再写下才岁。",
   },
   {
-    id: "algo",
+    id: "craft",
     time: "09:00",
     title: "硬功",
-    roomId: "study",
-    stand: [-3.55, -2.85],
+    roomId: "craft",
     via: [
       [1.05, 0.35],
       [1.05, -3.3],
-      [-3.55, -3.25],
     ],
-    camera: [ -1.2, 4.5, -0.6 ],
-    lookAt: [ -3.7, 0.75, -3.15 ],
-    contentIds: ["daily-algo", "daily-meet-question"],
     narrative:
-      "坐下第一件事是硬功。一道算法，再把一个名词拆开讲到深处。",
+      "穿过茶室和连廊，进工坊。坐下第一件事是硬功：一道算法，把一个名词拆到深处；再把今天新懂的一层写成增量，偶尔把一次经历固化成流水线。",
   },
   {
-    id: "tech",
+    id: "voice",
     time: "10:30",
-    title: "硬功",
-    roomId: "study",
-    stand: [-3.7, -3.35],
-    via: [[-3.7, -3.2]],
-    camera: [ -1.35, 4.4, -1.0 ],
-    lookAt: [ -3.75, 0.8, -3.2 ],
-    contentIds: ["daily-tech-learning", "my-pipeline"],
+    title: "开口",
+    roomId: "voice",
     narrative:
-      "还是硬功。屏幕亮着，他把今天新懂的一层写成增量；偶尔把一次经历固化成可再跑的流水线。",
+      "隔壁一间是练嘴的。英语四模块把嘴打开，改写一句，表达系统接着练，再对着空气把一件事说透。",
   },
   {
-    id: "notes",
+    id: "culture",
     time: "11:40",
-    title: "开口 · 修养",
-    roomId: "study",
-    stand: [-2.4, -3.6],
-    via: [[-2.6, -3.5]],
-    camera: [ -0.8, 4.3, -1.5 ],
-    lookAt: [ -3.2, 0.85, -3.4 ],
-    contentIds: ["english-system", "language-paraphrase", "express-system", "shuotou", "bear2cursor", "daily-design", "weekly-topic", "anything-criticism", "substack-notes"],
+    title: "修养",
+    roomId: "culture",
     narrative:
-      "换口气。英语四模块把嘴打开，表达系统接着练，再写一篇说透。迁一条旧笔记，读一篇 Substack，看一组配色和留白，练一眼判断好坏。",
+      "最里间安静些。迁一条旧笔记，读一篇 Substack，跟一周的主题；再看一组配色和留白，练一眼判断好坏。",
   },
   {
     id: "lunch",
@@ -471,16 +245,15 @@ export const DAY_STOPS = [
     roomId: "dining",
     stand: [4.5, 0.25],
     via: [
-      [-3.5, -3.25],
       [1.05, -3.3],
       [1.05, 0.35],
       [4.5, 0.3],
     ],
-    camera: [ 2.0, 4.2, 2.0 ],
-    lookAt: [ 4.6, 0.7, 0.25 ],
-    contentIds: ["audio-workshop"],
+    camera: [2.0, 4.2, 2.0],
+    lookAt: [4.6, 0.7, 0.25],
+    anchors: ["dining.table"],
     narrative:
-      "简单吃一点。中午的光已经偏白，他还没准备好离开这张桌子太久——耳机可以先摘下。",
+      "走回主屋，简单吃一点。中午的光已经偏白，他还没准备好离开这张桌子太久——耳机可以先摘下。",
   },
   {
     id: "music",
@@ -489,9 +262,9 @@ export const DAY_STOPS = [
     roomId: "living",
     stand: [0.35, 1.55],
     via: [[1.05, 0.4], [0.4, 1.5]],
-    camera: [ 3.2, 4.6, -0.8 ],
-    lookAt: [ 0.7, 0.6, 1.6 ],
-    contentIds: ["daily-lyric-learning"],
+    camera: [3.2, 4.6, -0.8],
+    lookAt: [0.7, 0.6, 1.6],
+    anchors: ["living.player"],
     narrative:
       "下午的沙发陷下去一点。唱片转着，他跟着一句英文歌词把情绪拆开看。研发之外，这是他真正的耳朵。",
   },
@@ -502,9 +275,9 @@ export const DAY_STOPS = [
     roomId: "living",
     stand: [0.85, 0.85],
     via: [[0.8, 1.1]],
-    camera: [ 3.4, 4.5, -1.2 ],
-    lookAt: [ 1.1, 0.65, 1.4 ],
-    contentIds: ["video-notes", "drama-analysis"],
+    camera: [3.4, 4.5, -1.2],
+    lookAt: [1.1, 0.65, 1.4],
+    anchors: ["living.tv"],
     narrative:
       "电视里是别人的剪辑和别人的剧本。他看完，会留下自己的总结——看，也是一种书写。",
   },
@@ -519,9 +292,9 @@ export const DAY_STOPS = [
       [1.05, 3.55],
       [-3.6, 3.55],
     ],
-    camera: [ -0.6, 4.8, 1.4 ],
-    lookAt: [ -3.6, 0.7, 3.55 ],
-    contentIds: ["tour-map", "daily-photos", "image-show", "plan-100"],
+    camera: [-0.6, 4.8, 1.4],
+    lookAt: [-3.6, 0.7, 3.55],
+    anchors: ["balcony.map", "balcony.tripod"],
     narrative:
       "天色沉成蓝调。西边只剩一层薄暖。他站在栏杆边想下一趟路，也记下退休后想做的那一百件事，偶尔举起相机。房子此刻最像他本人。",
   },
@@ -537,9 +310,9 @@ export const DAY_STOPS = [
       [4.55, 0.3],
       [4.55, 3.4],
     ],
-    camera: [ 2.3, 4.3, 1.5 ],
-    lookAt: [ 4.65, 0.8, 3.35 ],
-    contentIds: [],
+    camera: [2.3, 4.3, 1.5],
+    lookAt: [4.65, 0.8, 3.35],
+    anchors: [],
     narrative:
       "再回到灶台。一天里第二次认真对待食物。锅沿的水汽比屏幕温和得多。",
   },
@@ -550,9 +323,9 @@ export const DAY_STOPS = [
     roomId: "living",
     stand: [0.55, 1.45],
     via: [[4.55, 0.3], [1.05, 0.4], [0.55, 1.4]],
-    camera: [ 3.3, 4.4, -0.9 ],
-    lookAt: [ 0.8, 0.55, 1.5 ],
-    contentIds: ["daily-lyric-learning", "drama-analysis"],
+    camera: [3.3, 4.4, -0.9],
+    lookAt: [0.8, 0.55, 1.5],
+    anchors: ["living.player", "living.tv"],
     narrative:
       "灯只开一盏。继续一段剧，或把白天的声音再听一遍。客厅把晚上慢慢收窄。",
   },
@@ -567,26 +340,139 @@ export const DAY_STOPS = [
       [-0.95, 0.4],
       [-3.5, 0.4],
     ],
-    camera: [ -1.5, 4.4, 2.5 ],
-    lookAt: [ -3.6, 0.65, 0.45 ],
-    contentIds: ["daily-photos", "image-show"],
+    camera: [-1.5, 4.4, 2.5],
+    lookAt: [-3.6, 0.65, 0.45],
+    anchors: ["bedroom.frames"],
     narrative:
       "墙上的照片暗下来。他躺下之前，房间把这一天轻轻收好。明天会再从同一面墙开始。",
   },
 ];
 
-export const GOD_VIEW = {
-  position: [8.6, 19.2, 13.4],
-  target: [0.1, 0.15, 0.15],
-};
+/** 把 sections.json 整理成可查询的注册表。 */
+export function buildRegistry(data) {
+  const warn = (msg) => console.warn(`[sections] ${msg}`);
+  const zones = Object.fromEntries((data.zones || []).map((z) => [z.id, z]));
+  const rooms = {};
+  for (const r of data.rooms || []) {
+    if (!zones[r.zone]) warn(`房间 ${r.id} 的 zone「${r.zone}」未定义`);
+    rooms[r.id] = { ...r, anchors: [] };
+  }
+  const anchors = {};
+  for (const a of data.anchors || []) {
+    if (!rooms[a.room]) {
+      warn(`锚点 ${a.id} 指向未定义的房间 ${a.room}`);
+      continue;
+    }
+    anchors[a.id] = a;
+    rooms[a.room].anchors.push(a.id);
+  }
+  const sections = {};
+  const byAnchor = {};
+  const byRoom = {};
+  const order = [];
+  for (const s of data.sections || []) {
+    const roomIds = [];
+    for (const aid of s.anchors || []) {
+      const a = anchors[aid];
+      if (!a) {
+        warn(`栏目 ${s.id} 挂在未定义的锚点 ${aid}`);
+        continue;
+      }
+      (byAnchor[aid] ||= []).push(s.id);
+      if (!roomIds.includes(a.room)) roomIds.push(a.room);
+    }
+    if (!roomIds.length) warn(`栏目 ${s.id} 没有挂到任何房间`);
+    sections[s.id] = { ...s, rooms: roomIds };
+    for (const rid of roomIds) (byRoom[rid] ||= []).push(s.id);
+    order.push(s.id);
+  }
 
-export const ROOM_CAMERAS = {
-  study: { position: [-0.4, 5.4, 0.2], target: [-3.7, 0.55, -3.15] },
-  bedroom: { position: [-0.7, 5.2, 3.1], target: [-3.65, 0.5, 0.45] },
-  balcony: { position: [0.2, 5.4, 1.6], target: [-3.6, 0.45, 3.55] },
-  living: { position: [3.6, 5.6, -1.6], target: [0.7, 0.45, 1.35] },
-  kitchen: { position: [2.0, 5.0, 1.2], target: [4.65, 0.65, 3.35] },
-  dining: { position: [1.8, 4.9, 2.4], target: [4.6, 0.55, 0.25] },
-  bath: { position: [1.9, 4.8, -1.1], target: [4.6, 0.6, -3.1] },
-  hall: { position: [1.1, 5.0, -0.6], target: [1.0, 0.5, -3.85] },
-};
+  return {
+    zones,
+    rooms,
+    anchors,
+    sections,
+    order,
+    roomOf(anchorId) {
+      return anchors[anchorId]?.room;
+    },
+    sectionsAt(anchorId) {
+      return byAnchor[anchorId] || [];
+    },
+    sectionsInRoom(roomId) {
+      return byRoom[roomId] || [];
+    },
+    roomsInZone(zoneId) {
+      return (data.rooms || []).filter((r) => r.zone === zoneId).map((r) => r.id);
+    },
+    /** 锚点 id 或房间 id 列表 → 去重后的栏目 id（按数据文件顺序）。 */
+    resolve(refs) {
+      const hit = new Set();
+      for (const ref of refs || []) {
+        const ids = rooms[ref] ? this.sectionsInRoom(ref) : this.sectionsAt(ref);
+        for (const id of ids) hit.add(id);
+      }
+      return order.filter((id) => hit.has(id));
+    },
+  };
+}
+
+function buildStops(registry, rooms) {
+  const { doorX, corridorZ, standZ } = WORKSHOP;
+  const stops = [];
+  let prevBayX = null;
+  for (const spec of DAY_STOPS_SPEC) {
+    const room = rooms[spec.roomId];
+    if (!room) continue;
+    const stop = { ...spec };
+    if (room.zone === "workshop") {
+      const b = room.bounds;
+      stop.stand = [b.x, standZ];
+      stop.camera = [b.x + 1.2, 6.0, b.z + 3.6];
+      stop.lookAt = [b.x - 0.1, 0.6, b.z - 0.5];
+      stop.via =
+        prevBayX == null
+          ? [...(spec.via || []), [doorX, TEA_AISLE_Z], [doorX, corridorZ], [b.x, corridorZ]]
+          : [[prevBayX, corridorZ], [b.x, corridorZ]];
+      prevBayX = b.x;
+    } else if (prevBayX != null) {
+      stop.via = [[prevBayX, corridorZ], [doorX, corridorZ], [doorX, TEA_AISLE_Z], ...spec.via];
+      prevBayX = null;
+    }
+    stop.anchors = spec.anchors || [spec.roomId];
+    stop.contentIds = registry.resolve(stop.anchors);
+    stops.push(stop);
+  }
+  return stops;
+}
+
+/** 数据 + 布局 → 场景需要的一切：房间几何、工位、动线、注册表。 */
+export function createLayout(data) {
+  const registry = buildRegistry(data);
+  const bayIds = registry.roomsInZone("workshop");
+  const bays = workshopBays(bayIds);
+  const rooms = {};
+  for (const r of data.rooms || []) {
+    if (r.zone === "workshop") {
+      const bay = bays.find((b) => b.id === r.id);
+      rooms[r.id] = { ...registry.rooms[r.id], bounds: bay.bounds, camera: bayCamera(bay.bounds) };
+    } else if (HOME_LAYOUT[r.id]) {
+      rooms[r.id] = { ...registry.rooms[r.id], ...HOME_LAYOUT[r.id] };
+    } else {
+      console.warn(`[sections] 主屋房间 ${r.id} 没有布局，已跳过`);
+    }
+  }
+  return {
+    registry,
+    rooms,
+    bays,
+    extent: workshopExtent(bays.length),
+    stops: buildStops(registry, rooms),
+  };
+}
+
+export async function loadLayout(url = DATA_URL) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`sections.json HTTP ${res.status}`);
+  return createLayout(await res.json());
+}

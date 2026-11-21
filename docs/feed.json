@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-15 23:44:46",
-  "date": "2026-11-15",
+  "generated_at": "2026-11-21 18:07:27",
+  "date": "2026-11-21",
   "pages": [
     {
       "id": "daily-photos",
@@ -11,7 +11,11 @@
       "error": "",
       "updated_at": "标题: 每日摄影推荐 | Daily Photography",
       "room": "bedroom",
-      "track": "",
+      "rooms": [
+        "bedroom",
+        "balcony"
+      ],
+      "zone": "home",
       "flow": "out",
       "media": [
         "image"
@@ -19,20 +23,24 @@
       "facets": "输出 · 图片"
     },
     {
-      "id": "daily-algo",
-      "name": "Daily Algo",
-      "url": "https://chenzhiheng.cn/daily-algo/",
-      "description": "每日算法练习",
-      "snippet": "每日一道算法题",
+      "id": "image-show",
+      "name": "Image Show",
+      "url": "https://chenzhiheng.cn/image_show/",
+      "description": "个人图片画廊 · 系列精选",
+      "snippet": "精选照片的个人编辑式画廊，托管于 GitHub Pages。",
       "error": "",
-      "updated_at": "标题: 每日算法 · 变量语义法",
-      "room": "study",
-      "track": "craft",
-      "flow": "loop",
-      "media": [
-        "text"
+      "updated_at": "标题: Image Show · 个人图片画廊",
+      "room": "bedroom",
+      "rooms": [
+        "bedroom",
+        "balcony"
       ],
-      "facets": "进出 · 文字"
+      "zone": "home",
+      "flow": "out",
+      "media": [
+        "image"
+      ],
+      "facets": "输出 · 图片"
     },
     {
       "id": "audio-workshop",
@@ -43,13 +51,35 @@
       "error": "",
       "updated_at": "标题: 播客知识墙",
       "room": "dining",
-      "track": "",
+      "rooms": [
+        "dining"
+      ],
+      "zone": "home",
       "flow": "in",
       "media": [
         "audio",
         "text"
       ],
       "facets": "输入 · 文字 · 声音"
+    },
+    {
+      "id": "my-podcast",
+      "name": "My Podcast",
+      "url": "https://chenzhiheng.cn/my_podcast/",
+      "description": "才岁播客",
+      "snippet": "才岁",
+      "error": "",
+      "updated_at": "标题: 才岁播客 · 十年一期",
+      "room": "dining",
+      "rooms": [
+        "dining"
+      ],
+      "zone": "home",
+      "flow": "out",
+      "media": [
+        "audio"
+      ],
+      "facets": "输出 · 声音"
     },
     {
       "id": "daily-lyric-learning",
@@ -60,29 +90,16 @@
       "error": "",
       "updated_at": "标题: Daily Lyric Learning · 每日英文歌词学习",
       "room": "living",
-      "track": "",
+      "rooms": [
+        "living"
+      ],
+      "zone": "home",
       "flow": "in",
       "media": [
         "audio",
         "text"
       ],
       "facets": "输入 · 文字 · 声音"
-    },
-    {
-      "id": "daily-tech-learning",
-      "name": "Daily Tech Learning",
-      "url": "https://chenzhiheng.cn/daily-tech-learning/",
-      "description": "每日技术学习",
-      "snippet": "📚 每日技术深度总结",
-      "error": "",
-      "updated_at": "标题: 每日技术学习 · AI 增量知识库",
-      "room": "study",
-      "track": "craft",
-      "flow": "loop",
-      "media": [
-        "text"
-      ],
-      "facets": "进出 · 文字"
     },
     {
       "id": "video-notes",
@@ -93,29 +110,16 @@
       "error": "",
       "updated_at": "标题: 视频总结墙 · B站 / 小红书",
       "room": "living",
-      "track": "",
+      "rooms": [
+        "living"
+      ],
+      "zone": "home",
       "flow": "loop",
       "media": [
         "video",
         "text"
       ],
       "facets": "进出 · 文字 · 视频"
-    },
-    {
-      "id": "language-paraphrase",
-      "name": "Language Paraphrase",
-      "url": "https://chenzhiheng.cn/language_paraphrase/",
-      "description": "语言改写练习",
-      "snippet": "场景式英语学习墙",
-      "error": "",
-      "updated_at": "标题: 场景式英语学习墙",
-      "room": "study",
-      "track": "voice",
-      "flow": "loop",
-      "media": [
-        "text"
-      ],
-      "facets": "进出 · 文字"
     },
     {
       "id": "drama-analysis",
@@ -126,7 +130,10 @@
       "error": "",
       "updated_at": "标题: 剧集剧情总结墙 · Drama Analysis",
       "room": "living",
-      "track": "",
+      "rooms": [
+        "living"
+      ],
+      "zone": "home",
       "flow": "loop",
       "media": [
         "video",
@@ -143,7 +150,10 @@
       "error": "",
       "updated_at": "标题: 旅行攻略 · 世界地图",
       "room": "balcony",
-      "track": "",
+      "rooms": [
+        "balcony"
+      ],
+      "zone": "home",
       "flow": "out",
       "media": [
         "text"
@@ -151,20 +161,42 @@
       "facets": "输出 · 文字"
     },
     {
-      "id": "bear2cursor",
-      "name": "Bear2Cursor",
-      "url": "https://chenzhiheng.cn/bear2cursor/",
-      "description": "知识世界旅行 · Bear 笔记迁移",
-      "snippet": "这段旅程经过的每一站，恰好对应你知识库中的一个领域。我们用一张地图来看全貌：",
+      "id": "plan-100",
+      "name": "Plan 100",
+      "url": "https://chenzhiheng.cn/plan_100/",
+      "description": "退休后的一百件事",
+      "snippet": "退休后的一百件事 —— 从日常念头里，慢慢凑齐一百件值得去做的事",
       "error": "",
-      "updated_at": "标题: 知识世界旅行",
-      "room": "study",
-      "track": "culture",
+      "updated_at": "标题: 退休后的一百件事",
+      "room": "balcony",
+      "rooms": [
+        "balcony"
+      ],
+      "zone": "home",
       "flow": "out",
       "media": [
         "text"
       ],
       "facets": "输出 · 文字"
+    },
+    {
+      "id": "daily-algo",
+      "name": "Daily Algo",
+      "url": "https://chenzhiheng.cn/daily-algo/",
+      "description": "每日算法练习",
+      "snippet": "每日一道算法题",
+      "error": "",
+      "updated_at": "标题: 每日算法 · 变量语义法",
+      "room": "craft",
+      "rooms": [
+        "craft"
+      ],
+      "zone": "workshop",
+      "flow": "loop",
+      "media": [
+        "text"
+      ],
+      "facets": "进出 · 文字"
     },
     {
       "id": "daily-meet-question",
@@ -174,8 +206,11 @@
       "snippet": "每日一道面试题",
       "error": "",
       "updated_at": "标题: 每日面试问答 · 知识点深挖",
-      "room": "study",
-      "track": "craft",
+      "room": "craft",
+      "rooms": [
+        "craft"
+      ],
+      "zone": "workshop",
       "flow": "loop",
       "media": [
         "text",
@@ -184,37 +219,42 @@
       "facets": "进出 · 文字 · 声音"
     },
     {
-      "id": "daily-design",
-      "name": "Daily Design",
-      "url": "https://chenzhiheng.cn/daily-design/",
-      "description": "视觉设计师审美认知系统",
-      "snippet": "视觉设计师的审美认知系统",
+      "id": "daily-tech-learning",
+      "name": "Daily Tech Learning",
+      "url": "https://chenzhiheng.cn/daily-tech-learning/",
+      "description": "每日技术学习",
+      "snippet": "📚 每日技术深度总结",
       "error": "",
-      "updated_at": "标题: 视觉设计师审美认知系统 · 知识专题",
-      "room": "study",
-      "track": "culture",
-      "flow": "in",
+      "updated_at": "标题: 每日技术学习 · AI 增量知识库",
+      "room": "craft",
+      "rooms": [
+        "craft"
+      ],
+      "zone": "workshop",
+      "flow": "loop",
       "media": [
-        "image",
         "text"
       ],
-      "facets": "输入 · 文字 · 图片"
+      "facets": "进出 · 文字"
     },
     {
-      "id": "my-podcast",
-      "name": "My Podcast",
-      "url": "https://chenzhiheng.cn/my_podcast/",
-      "description": "才岁播客",
-      "snippet": "才岁",
+      "id": "my-pipeline",
+      "name": "My Pipeline",
+      "url": "https://chenzhiheng.cn/my_pipeline/pipelines/",
+      "description": "生活流水线章程 · 经验固化为可复用流程",
+      "snippet": "Pipelines",
       "error": "",
-      "updated_at": "标题: 才岁播客 · 十年一期",
-      "room": "dining",
-      "track": "",
+      "updated_at": "标题: 全部章程 · my_pipeline",
+      "room": "craft",
+      "rooms": [
+        "craft"
+      ],
+      "zone": "workshop",
       "flow": "out",
       "media": [
-        "audio"
+        "text"
       ],
-      "facets": "输出 · 声音"
+      "facets": "输出 · 文字"
     },
     {
       "id": "english-system",
@@ -224,8 +264,30 @@
       "snippet": "英语四模块学习站",
       "error": "",
       "updated_at": "标题: 首页 · english-system",
-      "room": "study",
-      "track": "voice",
+      "room": "voice",
+      "rooms": [
+        "voice"
+      ],
+      "zone": "workshop",
+      "flow": "loop",
+      "media": [
+        "text"
+      ],
+      "facets": "进出 · 文字"
+    },
+    {
+      "id": "language-paraphrase",
+      "name": "Language Paraphrase",
+      "url": "https://chenzhiheng.cn/language_paraphrase/",
+      "description": "语言改写练习",
+      "snippet": "场景式英语学习墙",
+      "error": "",
+      "updated_at": "标题: 场景式英语学习墙",
+      "room": "voice",
+      "rooms": [
+        "voice"
+      ],
+      "zone": "workshop",
       "flow": "loop",
       "media": [
         "text"
@@ -240,8 +302,11 @@
       "snippet": "表达系统",
       "error": "",
       "updated_at": "标题: 首页 · express-system",
-      "room": "study",
-      "track": "voice",
+      "room": "voice",
+      "rooms": [
+        "voice"
+      ],
+      "zone": "workshop",
       "flow": "loop",
       "media": [
         "text",
@@ -250,47 +315,37 @@
       "facets": "进出 · 文字 · 声音"
     },
     {
-      "id": "my-pipeline",
-      "name": "My Pipeline",
-      "url": "https://chenzhiheng.cn/my_pipeline/pipelines/",
-      "description": "生活流水线章程 · 经验固化为可复用流程",
-      "snippet": "Pipelines",
+      "id": "shuotou",
+      "name": "Shuotou",
+      "url": "https://chenzhiheng.cn/shuotou/",
+      "description": "说透 · 用自己的话讲透",
+      "snippet": "把生活原材料练成有结构的看法。笔记是别人的理解，说透才是你的。",
       "error": "",
-      "updated_at": "标题: 全部章程 · my_pipeline",
-      "room": "study",
-      "track": "craft",
-      "flow": "out",
+      "updated_at": "标题: 说透 · 用自己的话讲透",
+      "room": "voice",
+      "rooms": [
+        "voice"
+      ],
+      "zone": "workshop",
+      "flow": "loop",
       "media": [
         "text"
       ],
-      "facets": "输出 · 文字"
+      "facets": "进出 · 文字"
     },
     {
-      "id": "image-show",
-      "name": "Image Show",
-      "url": "https://chenzhiheng.cn/image_show/",
-      "description": "个人图片画廊 · 系列精选",
-      "snippet": "精选照片的个人编辑式画廊，托管于 GitHub Pages。",
+      "id": "bear2cursor",
+      "name": "Bear2Cursor",
+      "url": "https://chenzhiheng.cn/bear2cursor/",
+      "description": "知识世界旅行 · Bear 笔记迁移",
+      "snippet": "这段旅程经过的每一站，恰好对应你知识库中的一个领域。我们用一张地图来看全貌：",
       "error": "",
-      "updated_at": "标题: Image Show · 个人图片画廊",
-      "room": "bedroom",
-      "track": "",
-      "flow": "out",
-      "media": [
-        "image"
+      "updated_at": "标题: 知识世界旅行",
+      "room": "culture",
+      "rooms": [
+        "culture"
       ],
-      "facets": "输出 · 图片"
-    },
-    {
-      "id": "plan-100",
-      "name": "Plan 100",
-      "url": "https://chenzhiheng.cn/plan_100/",
-      "description": "退休后的一百件事",
-      "snippet": "退休后的一百件事 —— 从日常念头里，慢慢凑齐一百件值得去做的事",
-      "error": "",
-      "updated_at": "标题: 退休后的一百件事",
-      "room": "balcony",
-      "track": "",
+      "zone": "workshop",
       "flow": "out",
       "media": [
         "text"
@@ -305,30 +360,17 @@
       "snippet": "一周一个特定主题，牵引完成学习总结。",
       "error": "",
       "updated_at": "标题: 每周主题 · Weekly Topic",
-      "room": "study",
-      "track": "culture",
+      "room": "culture",
+      "rooms": [
+        "culture"
+      ],
+      "zone": "workshop",
       "flow": "loop",
       "media": [
         "text",
         "image"
       ],
       "facets": "进出 · 文字 · 图片"
-    },
-    {
-      "id": "anything-criticism",
-      "name": "Anything Criticism",
-      "url": "https://chenzhiheng.cn/anything-criticism/",
-      "description": "评鉴好坏 · 跨类别的判断标准",
-      "snippet": "判断好坏",
-      "error": "",
-      "updated_at": "标题: 评鉴 · 判断好坏",
-      "room": "study",
-      "track": "culture",
-      "flow": "loop",
-      "media": [
-        "text"
-      ],
-      "facets": "进出 · 文字"
     },
     {
       "id": "substack-notes",
@@ -338,8 +380,11 @@
       "snippet": "日常 Substack 阅读积累：每篇文章产出一份精读笔记和一张理性分析长图。",
       "error": "",
       "updated_at": "标题: Substack 札记 · 每天读一篇，留下能用的判断",
-      "room": "study",
-      "track": "culture",
+      "room": "culture",
+      "rooms": [
+        "culture"
+      ],
+      "zone": "workshop",
       "flow": "loop",
       "media": [
         "text",
@@ -348,15 +393,38 @@
       "facets": "进出 · 文字 · 图片"
     },
     {
-      "id": "shuotou",
-      "name": "Shuotou",
-      "url": "https://chenzhiheng.cn/shuotou/",
-      "description": "说透 · 用自己的话讲透",
-      "snippet": "把生活原材料练成有结构的看法。笔记是别人的理解，说透才是你的。",
+      "id": "daily-design",
+      "name": "Daily Design",
+      "url": "https://chenzhiheng.cn/daily-design/",
+      "description": "视觉设计师审美认知系统",
+      "snippet": "视觉设计师的审美认知系统",
       "error": "",
-      "updated_at": "标题: 说透 · 用自己的话讲透",
-      "room": "study",
-      "track": "voice",
+      "updated_at": "标题: 视觉设计师审美认知系统 · 知识专题",
+      "room": "culture",
+      "rooms": [
+        "culture"
+      ],
+      "zone": "workshop",
+      "flow": "in",
+      "media": [
+        "image",
+        "text"
+      ],
+      "facets": "输入 · 文字 · 图片"
+    },
+    {
+      "id": "anything-criticism",
+      "name": "Anything Criticism",
+      "url": "https://chenzhiheng.cn/anything-criticism/",
+      "description": "评鉴好坏 · 跨类别的判断标准",
+      "snippet": "判断好坏",
+      "error": "",
+      "updated_at": "标题: 评鉴 · 判断好坏",
+      "room": "culture",
+      "rooms": [
+        "culture"
+      ],
+      "zone": "workshop",
       "flow": "loop",
       "media": [
         "text"

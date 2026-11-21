@@ -15,6 +15,8 @@ from pathlib import Path
 # --- 配置 ---
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PROJECT_ROOT / "data" / "config.json"
+SECTIONS_PATH = PROJECT_ROOT / "docs" / "data" / "sections.json"
+README_PATH = PROJECT_ROOT / "README.md"
 HISTORY_PATH = PROJECT_ROOT / "data" / "history.json"
 TEMPLATE_PATH = PROJECT_ROOT / "templates" / "hub.html"
 OUTPUT_LIST = PROJECT_ROOT / "docs" / "list.html"
@@ -32,6 +34,27 @@ HEADERS = {
 def load_config() -> dict:
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_sections() -> dict:
+    """栏目唯一数据源：zones / rooms / anchors / sections，3D 首页读的是同一份。"""
+    with open(SECTIONS_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    rooms = {r["id"]: r for r in data.get("rooms", [])}
+    anchor_room = {
+        a["id"]: a["room"] for a in data.get("anchors", []) if a.get("room") in rooms
+    }
+    for section in data.get("sections", []):
+        room_ids: list[str] = []
+        for aid in section.get("anchors", []):
+            rid = anchor_room.get(aid)
+            if not rid:
+                print(f"  ⚠ 栏目 {section['id']} 挂在未定义的锚点 {aid}")
+                continue
+            if rid not in room_ids:
+                room_ids.append(rid)
+        section["rooms"] = room_ids
+    return data
 
 
 def load_history() -> dict:
@@ -101,36 +124,6 @@ def extract_title(html: str) -> str | None:
     return None
 
 
-ROOM_ORDER = [
-    "study",
-    "living",
-    "bedroom",
-    "dining",
-    "balcony",
-    "kitchen",
-    "bath",
-    "hall",
-]
-
-ROOM_NAMES = {
-    "study": "书房",
-    "living": "客厅",
-    "bedroom": "卧室",
-    "dining": "餐厅",
-    "balcony": "阳台",
-    "kitchen": "厨房",
-    "bath": "卫生间",
-    "hall": "玄关",
-}
-
-TRACK_NAMES = {
-    "craft": "硬功",
-    "voice": "开口",
-    "culture": "修养",
-}
-
-TRACK_ORDER = ["craft", "voice", "culture"]
-
 FLOW_NAMES = {
     "in": "输入",
     "out": "输出",
@@ -157,59 +150,97 @@ def format_facets(flow: str, media: list[str]) -> str:
     return " · ".join(parts)
 
 
-def _groups_for_pages(pages: list[dict]) -> list[dict]:
-    by_track: dict[str, list[dict]] = {}
-    rest: list[dict] = []
-    for page in pages:
-        track = page.get("track") or ""
-        if track in TRACK_NAMES:
-            by_track.setdefault(track, []).append(page)
-        else:
-            rest.append(page)
-    if not by_track:
-        return [{"id": "", "name": "", "pages": pages}]
-    groups = [
-        {"id": track_id, "name": TRACK_NAMES[track_id], "pages": by_track[track_id]}
-        for track_id in TRACK_ORDER
-        if by_track.get(track_id)
-    ]
-    if rest:
-        groups.append({"id": "", "name": "", "pages": rest})
-    return groups
+def group_pages_by_zone(data: dict, pages: list[dict]) -> list[dict]:
+    """两级分组：区域（主屋 / 工坊）→ 房间。栏目按第一个锚点所在房间归位。
 
-
-def group_pages_by_room(pages: list[dict]) -> list[dict]:
-    grouped: dict[str, list[dict]] = {}
+    模板沿用 rooms / room.groups 两层循环：外层是区域，内层是房间。
+    """
+    rooms = data.get("rooms", [])
+    by_room: dict[str, list[dict]] = {}
     extras: list[dict] = []
     for page in pages:
-        room = page.get("room") or ""
-        if room in ROOM_NAMES:
-            grouped.setdefault(room, []).append(page)
+        if page["room"]:
+            by_room.setdefault(page["room"], []).append(page)
         else:
             extras.append(page)
-    rooms = []
-    for room_id in ROOM_ORDER:
-        if not grouped.get(room_id):
+    zones = []
+    for zone in data.get("zones", []):
+        groups = [
+            {"id": r["id"], "name": r["name"], "pages": by_room[r["id"]]}
+            for r in rooms
+            if r.get("zone") == zone["id"] and by_room.get(r["id"])
+        ]
+        if not groups:
             continue
-        room_pages = grouped[room_id]
-        rooms.append(
+        zones.append(
             {
-                "id": room_id,
-                "name": ROOM_NAMES[room_id],
-                "pages": room_pages,
-                "groups": _groups_for_pages(room_pages),
+                "id": zone["id"],
+                "name": f"{zone['name']} · {zone.get('life', '')}".rstrip(" ·"),
+                "pages": [p for g in groups for p in g["pages"]],
+                "groups": groups,
             }
         )
     if extras:
-        rooms.append(
+        zones.append(
             {
                 "id": "other",
                 "name": "其他",
                 "pages": extras,
-                "groups": _groups_for_pages(extras),
+                "groups": [{"id": "", "name": "", "pages": extras}],
             }
         )
-    return rooms
+    return zones
+
+
+README_START = "<!-- sections:start -->"
+README_END = "<!-- sections:end -->"
+
+
+def render_readme_block(data: dict) -> str:
+    rooms = data.get("rooms", [])
+    room_names = {r["id"]: r["name"] for r in rooms}
+    zone_of = {r["id"]: r.get("zone", "") for r in rooms}
+    zone_names = {z["id"]: z["name"] for z in data.get("zones", [])}
+    sections = data.get("sections", [])
+
+    lines = ["<!-- 本区块由 scripts/generate.py 依据 docs/data/sections.json 自动生成，请勿手改 -->", ""]
+    for zone in data.get("zones", []):
+        lines += [
+            f"### {zone['name']} · {zone.get('life', '')}",
+            "",
+            "| 房间 | 生活 | 对应分享 |",
+            "|------|------|----------|",
+        ]
+        for r in rooms:
+            if r.get("zone") != zone["id"]:
+                continue
+            names = [s["name"] for s in sections if r["id"] in s["rooms"]]
+            lines.append(f"| {r['name']} | {r.get('life', '')} | {' / '.join(names) or '生活场景'} |")
+        lines.append("")
+
+    lines += ["### 子页面", "", "| 名称 | 位置 | URL |", "|------|------|-----|"]
+    for s in sections:
+        where = []
+        for rid in s["rooms"]:
+            where.append(f"{zone_names.get(zone_of.get(rid, ''), '')} · {room_names.get(rid, rid)}")
+        lines.append(f"| {s.get('nameEn') or s['name']} | {' / '.join(where)} | {s['url']} |")
+    return "\n".join(lines)
+
+
+def update_readme(data: dict) -> None:
+    if not README_PATH.exists():
+        return
+    text = README_PATH.read_text(encoding="utf-8")
+    start = text.find(README_START)
+    end = text.find(README_END)
+    if start < 0 or end < start:
+        print("  ⚠ README 缺少 sections 标记区块，跳过")
+        return
+    block = render_readme_block(data)
+    new_text = text[: start + len(README_START)] + "\n" + block + "\n" + text[end:]
+    if new_text != text:
+        README_PATH.write_text(new_text, encoding="utf-8")
+    print("  ✓ README 栏目表已同步")
 
 
 def _render_page_block(template: str, page: dict) -> str:
@@ -325,13 +356,16 @@ def generate() -> None:
     datetime_str = now.strftime("%Y-%m-%d %H:%M:%S")
 
     config = load_config()
-    sub_pages = config["sub_pages"]
+    data = load_sections()
+    sub_pages = data["sections"]
+    zone_of = {r["id"]: r.get("zone", "") for r in data.get("rooms", [])}
 
     print(f"[{datetime_str}] 开始抓取 {len(sub_pages)} 个子页面...")
 
     page_data = []
     for page in sub_pages:
-        print(f"  → {page['name']} ({page['url']})")
+        display_name = page.get("nameEn") or page["name"]
+        print(f"  → {display_name} ({page['url']})")
         html, error = fetch_page(page["url"])
         snippet = ""
         updated_at = ""
@@ -342,18 +376,20 @@ def generate() -> None:
                 updated_at = f"标题: {title}"
         media = [m for m in page.get("media", []) if m in MEDIA_NAMES]
         flow = page.get("flow", "") if page.get("flow") in FLOW_NAMES else ""
+        room = page["rooms"][0] if page["rooms"] else ""
         page_data.append(
             {
                 "id": page["id"],
-                "emoji": page["emoji"],
-                "name": page["name"],
+                "emoji": page.get("emoji", ""),
+                "name": display_name,
                 "url": page["url"],
                 "description": page["description"],
                 "snippet": snippet,
                 "error": error if error else "",
                 "updated_at": updated_at,
-                "room": page.get("room", ""),
-                "track": page.get("track", ""),
+                "room": room,
+                "rooms": page["rooms"],
+                "zone": zone_of.get(room, ""),
                 "flow": flow,
                 "media": media,
                 "facets": format_facets(flow, media),
@@ -370,7 +406,7 @@ def generate() -> None:
         "date": date_str,
         "generated_at": datetime_str,
         "pages": page_data,
-        "rooms": group_pages_by_room(page_data),
+        "rooms": group_pages_by_zone(data, page_data),
     }
 
     html_output = render_template(template, context)
@@ -394,7 +430,8 @@ def generate() -> None:
                 "error": p["error"],
                 "updated_at": p["updated_at"],
                 "room": p["room"],
-                "track": p.get("track", ""),
+                "rooms": p["rooms"],
+                "zone": p["zone"],
                 "flow": p.get("flow", ""),
                 "media": p.get("media", []),
                 "facets": p.get("facets", ""),
@@ -405,6 +442,8 @@ def generate() -> None:
     with open(OUTPUT_FEED, "w", encoding="utf-8") as f:
         json.dump(feed, f, ensure_ascii=False, indent=2)
     print(f"  ✓ 内容源已生成: {OUTPUT_FEED}")
+
+    update_readme(data)
 
     # 写入归档
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)

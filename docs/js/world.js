@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ROOMS } from "./config.js";
+import { WORKSHOP } from "./config.js";
 
 const T = 0.12;
 const H = 2.66;
@@ -197,6 +197,17 @@ function mark(obj, data) {
   return obj;
 }
 
+/** 家具挂锚点：锚点上有栏目就是热点，没有就只是房间的一部分。 */
+function anchor(ctx, obj, anchorId) {
+  const { registry } = ctx.layout;
+  const roomId = registry.roomOf(anchorId) || anchorId.split(".")[0];
+  ctx.built.add(anchorId);
+  if (registry.sectionsAt(anchorId).length) {
+    return mark(obj, { type: "hotspot", roomId, anchorId });
+  }
+  return mark(obj, { type: "room", roomId });
+}
+
 function plant(THREE, mats, s = 1) {
   const g = new THREE.Group();
   g.add(box(THREE, 0.16 * s, 0.14 * s, 0.16 * s, mats.teak, 0, 0.07 * s, 0));
@@ -229,32 +240,43 @@ function plant(THREE, mats, s = 1) {
   return g;
 }
 
-function buildExterior(THREE, root, mats) {
+function buildExterior(THREE, root, mats, extent) {
   const ground = mesh(
-    new THREE.CircleGeometry(28, 48),
+    new THREE.CircleGeometry(32, 48),
     mats.grass,
-    0,
+    -1.5,
     -0.04,
-    0.2,
+    -2.0,
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   ground.castShadow = false;
   root.add(ground);
 
-  root.add(box(THREE, 18, 0.18, 16.4, mats.dirt, 0, -0.12, 0.1));
+  // 院子随工坊（含预留工位）往西南长
+  const eastX = 9;
+  const northZ = 8.3;
+  const westX = Math.min(-9, extent.reserveWestX - 1.6);
+  const southZ = Math.min(-8.1, extent.southZ - 1.6);
+  root.add(box(THREE, eastX - westX, 0.18, northZ - southZ, mats.dirt, (eastX + westX) / 2, -0.12, (northZ + southZ) / 2));
   root.add(box(THREE, 13.4, 0.28, 11.6, mats.stone, 0, -0.02, 0));
+  const slabW = extent.eastX - extent.westX + 0.8;
+  const slabD = extent.northZ - extent.southZ + 0.8;
+  root.add(box(THREE, slabW, 0.28, slabD, mats.stone, (extent.eastX + extent.westX) / 2, -0.02, (extent.northZ + extent.southZ) / 2));
 
-  const path = box(THREE, 1.35, 0.04, 3.6, mats.path, 0.9, 0.02, -7.0);
+  const fenceZ = southZ - 0.3;
+  const pathFrom = -5.2;
+  const path = box(THREE, 1.35, 0.04, pathFrom - fenceZ, mats.path, 0.9, 0.02, (pathFrom + fenceZ) / 2);
   root.add(path);
 
   const fenceMat = mats.exterior;
-  for (let i = -9; i <= 9; i += 1.4) {
-    root.add(box(THREE, 0.08, 0.7, 0.08, fenceMat, i, 0.35, -8.4));
+  for (let i = eastX; i >= westX; i -= 1.4) {
+    root.add(box(THREE, 0.08, 0.7, 0.08, fenceMat, i, 0.35, fenceZ));
     root.add(box(THREE, 0.08, 0.7, 0.08, fenceMat, i, 0.35, 7.6));
   }
-  root.add(box(THREE, 18.2, 0.06, 0.06, fenceMat, 0, 0.62, -8.4));
-  root.add(box(THREE, 18.2, 0.06, 0.06, fenceMat, 0, 0.62, 7.6));
+  const railW = eastX - westX + 0.2;
+  root.add(box(THREE, railW, 0.06, 0.06, fenceMat, (eastX + westX) / 2, 0.62, fenceZ));
+  root.add(box(THREE, railW, 0.06, 0.06, fenceMat, (eastX + westX) / 2, 0.62, 7.6));
 
   function tree(x, z, s) {
     const t = new THREE.Group();
@@ -288,7 +310,7 @@ function buildExterior(THREE, root, mats) {
     t.position.set(x, 0, z);
     root.add(t);
   }
-  tree(-8.2, -6.2, 1.15);
+  tree(extent.reserveWestX - 0.6, -5.6, 1.15);
   tree(8.6, -5.4, 0.95);
   tree(-8.8, 5.4, 1.05);
   tree(8.2, 6.2, 0.85);
@@ -335,34 +357,26 @@ function doorSwing(THREE, mats, parent, x, y, z, rotY) {
   parent.add(g);
 }
 
-function buildStructure(THREE, root, mats) {
+function buildStructure(THREE, root, mats, layout) {
   const house = new THREE.Group();
   house.name = "house";
 
-  const floors = [
-    ["study", mats.floor],
-    ["bedroom", mats.floor],
-    ["hall", mats.floor],
-    ["living", mats.floor],
-    ["kitchen", mats.floor],
-    ["dining", mats.floor],
-    ["bath", mats.floor],
-  ];
-  for (const [id, mat] of floors) {
-    const b = ROOMS[id].bounds;
-    const f = box(THREE, b.w - 0.02, 0.06, b.d - 0.02, mat, b.x, 0.03, b.z);
-    mark(f, { type: "room", roomId: id });
+  for (const room of Object.values(layout.rooms)) {
+    if (room.zone !== "home") continue;
+    const b = room.bounds;
+    const deck = room.id === "balcony";
+    const f = box(THREE, b.w - 0.02, deck ? 0.05 : 0.06, b.d - 0.02, deck ? mats.deck : mats.floor, b.x, 0.03, b.z);
+    mark(f, { type: "room", roomId: room.id });
     house.add(f);
   }
-  const bal = ROOMS.balcony.bounds;
-  const deck = box(THREE, bal.w - 0.02, 0.05, bal.d - 0.02, mats.deck, bal.x, 0.03, bal.z);
-  mark(deck, { type: "room", roomId: "balcony" });
-  house.add(deck);
 
-  // 南外墙（大门开口）
-  hWall(THREE, mats, house, -2.85, -5.26, 6.3, 0, H, false);
+  // 南外墙（大门开口 + 茶室通工坊的南门）
+  const d = WORKSHOP.doorX;
+  hWall(THREE, mats, house, (-6.0 + d - 0.5) / 2, -5.26, d - 0.5 + 6.0, 0, H, false);
+  hWall(THREE, mats, house, (d + 0.5 + 0.3) / 2, -5.26, 0.3 - d - 0.5, 0, H, false);
   hWall(THREE, mats, house, 3.8, -5.26, 4.4, 0, H, false);
   doorSwing(THREE, mats, house, 0.55, 0, -5.18, 0.45);
+  doorSwing(THREE, mats, house, d - 0.43, 0, -5.3, -1.2);
 
   // 北外墙（客厅 / 厨房窗）
   hWall(THREE, mats, house, -3.7, 5.26, 4.6, 0, 1.08, false);
@@ -444,51 +458,85 @@ function buildStructure(THREE, root, mats) {
   return house;
 }
 
-function buildStudy(THREE, house, mats) {
+/** 原书房，现在只用来喝茶发呆。东门进、南门出去是连廊，中间一条走道要空着。 */
+function buildTeaRoom(THREE, house, mats) {
   const g = new THREE.Group();
   g.position.set(-3.7, 0, -3.1);
 
-  const desk = new THREE.Group();
-  desk.add(box(THREE, 1.55, 0.05, 0.68, mats.oak, 0, 0.74, 0));
-  desk.add(box(THREE, 0.07, 0.72, 0.07, mats.oak, -0.7, 0.36, -0.26));
-  desk.add(box(THREE, 0.07, 0.72, 0.07, mats.oak, 0.7, 0.36, -0.26));
-  desk.add(box(THREE, 0.07, 0.72, 0.07, mats.oak, -0.7, 0.36, 0.26));
-  desk.add(box(THREE, 0.07, 0.72, 0.07, mats.oak, 0.7, 0.36, 0.26));
-  desk.add(box(THREE, 0.42, 0.28, 0.52, mats.teak, 0.52, 0.28, 0));
-  desk.position.set(-1.35, 0, -0.15);
-  desk.rotation.y = Math.PI / 2;
-  mark(desk, { type: "hotspot", roomId: "study", track: "craft", contentIds: ["daily-tech-learning", "my-pipeline"] });
-  g.add(desk);
+  const tatami = box(THREE, 1.9, 0.08, 1.7, mats.rug, -1.25, 0.08, 1.05);
+  g.add(tatami);
 
-  const monitor = box(THREE, 0.52, 0.32, 0.03, mats.screen, -1.55, 1.05, -0.15);
-  monitor.rotation.y = Math.PI / 2;
-  g.add(monitor);
-  g.add(box(THREE, 0.18, 0.02, 0.26, mats.metalMatte, -1.42, 0.78, -0.15));
+  const table = new THREE.Group();
+  table.add(box(THREE, 0.8, 0.05, 0.55, mats.oak, 0, 0.32, 0));
+  for (const [x, z] of [[-0.34, -0.22], [0.34, -0.22], [-0.34, 0.22], [0.34, 0.22]]) {
+    table.add(box(THREE, 0.05, 0.3, 0.05, mats.oak, x, 0.15, z));
+  }
+  table.add(mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.1, 12), mats.stone, -0.12, 0.4, 0.02));
+  table.add(mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.05, 10), mats.oak, 0.12, 0.37, -0.08));
+  table.add(mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.05, 10), mats.oak, 0.2, 0.37, 0.08));
+  table.position.set(-1.25, 0.04, 1.05);
+  g.add(table);
+
+  for (const [x, z] of [[-1.25, 0.45], [-1.25, 1.65], [-0.45, 1.05]]) {
+    g.add(box(THREE, 0.42, 0.08, 0.42, mats.cushion, x, 0.16, z));
+  }
+
+  const cabinet = new THREE.Group();
+  cabinet.add(box(THREE, 0.42, 0.75, 1.2, mats.teak, 0, 0.38, 0));
+  cabinet.add(box(THREE, 0.02, 0.6, 0.01, mats.metalMatte, 0.22, 0.4, 0));
+  cabinet.position.set(-2.05, 0, -1.2);
+  g.add(cabinet);
+  g.add(mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 10), mats.stone, -2.05, 0.87, -1.45));
 
   const lamp = new THREE.Group();
-  lamp.add(box(THREE, 0.12, 0.02, 0.12, mats.metalMatte, 0, 0.01, 0));
-  lamp.add(box(THREE, 0.025, 0.32, 0.025, mats.metalMatte, 0, 0.17, 0));
-  lamp.add(mesh(new THREE.ConeGeometry(0.09, 0.1, 10), mats.lampShade, 0.05, 0.36, 0));
-  lamp.position.set(-1.15, 0.76, 0.22);
+  lamp.add(box(THREE, 0.2, 0.03, 0.2, mats.metalMatte, 0, 0.02, 0));
+  lamp.add(box(THREE, 0.03, 1.2, 0.03, mats.metalMatte, 0, 0.62, 0));
+  lamp.add(mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.18, 12), mats.lampShade, 0, 1.3, 0));
+  lamp.position.set(-2.05, 0, 1.75);
   g.add(lamp);
 
-  const chair = new THREE.Group();
-  chair.add(box(THREE, 0.42, 0.05, 0.42, mats.oak, 0, 0.46, 0));
-  chair.add(box(THREE, 0.42, 0.38, 0.05, mats.linen, 0, 0.68, 0.2));
-  chair.add(box(THREE, 0.4, 0.04, 0.4, mats.linen, 0, 0.5, 0));
-  for (const [x, z] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) {
-    chair.add(box(THREE, 0.04, 0.46, 0.04, mats.oak, x, 0.23, z));
-  }
-  chair.position.set(-0.55, 0, -0.15);
-  g.add(chair);
+  g.add(box(THREE, 0.9, 0.42, 0.36, mats.oak, 1.45, 0.21, -1.8));
 
+  const p = plant(THREE, mats, 0.95);
+  p.position.set(1.7, 0, 1.55);
+  g.add(p);
+
+  mark(g, { type: "room", roomId: "tea" });
+  house.add(g);
+}
+
+/** 茶室南门到工坊北门的一段带顶连廊，顶是一排木条，俯视还能看见人走过。 */
+function buildWalkway(THREE, house, mats) {
+  const x = WORKSHOP.doorX;
+  const z0 = WORKSHOP.houseSouthZ;
+  const z1 = WORKSHOP.northZ + 0.06;
+  const len = z0 - z1;
+  const zc = (z0 + z1) / 2;
+  const g = new THREE.Group();
+  g.add(box(THREE, 1.2, 0.05, len, mats.deck, x, 0.03, zc));
+  for (const dx of [-0.62, 0.62]) {
+    for (const zz of [z0 - 0.15, z1 + 0.15]) {
+      g.add(box(THREE, 0.08, H, 0.08, mats.oak, x + dx, H / 2, zz));
+    }
+    g.add(box(THREE, 0.08, 0.08, len, mats.oak, x + dx, H, zc));
+  }
+  for (let zz = z1 + 0.2; zz < z0; zz += 0.32) {
+    g.add(box(THREE, 1.4, 0.05, 0.08, mats.exterior, x, H + 0.06, zz));
+  }
+  house.add(g);
+}
+
+function bookshelf(THREE, mats) {
   const shelf = new THREE.Group();
-  shelf.add(box(THREE, 1.2, 1.55, 0.28, mats.teak, 0, 0.78, 0));
+  shelf.add(box(THREE, 1.2, 1.55, 0.04, mats.teak, 0, 0.78, -0.12));
+  shelf.add(box(THREE, 0.04, 1.55, 0.28, mats.teak, -0.58, 0.78, 0));
+  shelf.add(box(THREE, 0.04, 1.55, 0.28, mats.teak, 0.58, 0.78, 0));
+  shelf.add(box(THREE, 1.2, 0.04, 0.28, mats.teak, 0, 1.55, 0));
   for (let i = 0; i < 4; i += 1) {
     shelf.add(box(THREE, 1.12, 0.025, 0.24, mats.oak, 0, 0.28 + i * 0.36, 0.01));
   }
   for (let i = 0; i < 9; i += 1) {
-    const book = box(
+    shelf.add(box(
       THREE,
       0.08 + (i % 3) * 0.02,
       0.22,
@@ -497,39 +545,194 @@ function buildStudy(THREE, house, mats) {
       -0.42 + (i % 5) * 0.18,
       0.42 + Math.floor(i / 5) * 0.36,
       0,
-    );
-    shelf.add(book);
+    ));
   }
-  shelf.position.set(0.85, 0, -1.85);
-  mark(shelf, { type: "hotspot", roomId: "study", track: "voice", contentIds: ["english-system", "language-paraphrase", "express-system", "shuotou"] });
-  g.add(shelf);
+  return shelf;
+}
 
-  const board = box(THREE, 1.05, 0.7, 0.03, mats.plasterDark, 1.95, 1.45, -0.2);
-  board.rotation.y = -Math.PI / 2;
-  mark(board, { type: "hotspot", roomId: "study", track: "craft", contentIds: ["daily-algo", "daily-meet-question"] });
-  g.add(board);
-  g.add(box(THREE, 0.22, 0.02, 0.16, mats.linen, -1.2, 0.775, 0.18));
+function seat(THREE, mats) {
+  const chair = new THREE.Group();
+  chair.add(box(THREE, 0.42, 0.05, 0.42, mats.oak, 0, 0.46, 0));
+  chair.add(box(THREE, 0.42, 0.38, 0.05, mats.linen, 0, 0.68, 0.2));
+  chair.add(box(THREE, 0.4, 0.04, 0.4, mats.linen, 0, 0.5, 0));
+  for (const [x, z] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) {
+    chair.add(box(THREE, 0.04, 0.46, 0.04, mats.oak, x, 0.23, z));
+  }
+  return chair;
+}
 
-  const rest = new THREE.Group();
-  rest.add(box(THREE, 0.52, 0.04, 0.36, mats.oak, 0, 0.34, 0));
-  rest.add(box(THREE, 0.04, 0.32, 0.04, mats.oak, -0.22, 0.16, -0.14));
-  rest.add(box(THREE, 0.04, 0.32, 0.04, mats.oak, 0.22, 0.16, -0.14));
-  rest.add(box(THREE, 0.04, 0.32, 0.04, mats.oak, -0.22, 0.16, 0.14));
-  rest.add(box(THREE, 0.04, 0.32, 0.04, mats.oak, 0.22, 0.16, 0.14));
-  rest.add(box(THREE, 0.16, 0.02, 0.12, mats.linen, -0.08, 0.37, 0.02));
-  rest.add(box(THREE, 0.11, 0.03, 0.15, mats.moss, 0.12, 0.38, -0.04));
-  rest.position.set(1.28, 0, 1.18);
-  mark(rest, { type: "hotspot", roomId: "study", track: "culture", contentIds: ["bear2cursor", "daily-design", "weekly-topic", "anything-criticism", "substack-notes"] });
-  g.add(rest);
+/**
+ * 工位陈设，坐标相对工位中心：+z 朝北（走廊一侧），南墙内侧在 z = -depth/2。
+ * 每种 kind 提供固定的锚点槽位，锚点 id = 房间 id + "." + 槽位。
+ */
+const BAY_FURNISH = {
+  desk(THREE, g, mats, ctx, roomId, wallZ) {
+    const desk = new THREE.Group();
+    desk.add(box(THREE, 1.35, 0.05, 0.62, mats.oak, 0, 0.74, 0));
+    for (const [x, z] of [[-0.6, -0.25], [0.6, -0.25], [-0.6, 0.25], [0.6, 0.25]]) {
+      desk.add(box(THREE, 0.07, 0.72, 0.07, mats.oak, x, 0.36, z));
+    }
+    desk.add(box(THREE, 0.52, 0.32, 0.03, mats.screen, 0, 1.06, -0.2));
+    desk.add(box(THREE, 0.18, 0.02, 0.2, mats.metalMatte, 0, 0.78, -0.16));
+    desk.add(box(THREE, 0.22, 0.02, 0.16, mats.linen, 0.4, 0.775, 0.1));
+    const lamp = new THREE.Group();
+    lamp.add(box(THREE, 0.12, 0.02, 0.12, mats.metalMatte, 0, 0.01, 0));
+    lamp.add(box(THREE, 0.025, 0.32, 0.025, mats.metalMatte, 0, 0.17, 0));
+    lamp.add(mesh(new THREE.ConeGeometry(0.09, 0.1, 10), mats.lampShade, 0.05, 0.36, 0));
+    lamp.position.set(-0.5, 0.76, -0.12);
+    desk.add(lamp);
+    desk.position.set(-0.45, 0, wallZ + 0.45);
+    anchor(ctx, desk, `${roomId}.desk`);
+    g.add(desk);
 
-  const p = plant(THREE, mats, 0.95);
-  p.position.set(1.7, 0, 1.55);
-  g.add(p);
+    const chair = seat(THREE, mats);
+    chair.position.set(-0.45, 0, wallZ + 1.15);
+    g.add(chair);
+
+    const board = box(THREE, 0.85, 0.62, 0.03, mats.plasterDark, 0.85, 1.5, wallZ + 0.04);
+    anchor(ctx, board, `${roomId}.board`);
+    g.add(board);
+
+    const p = plant(THREE, mats, 0.8);
+    p.position.set(1.05, 0, wallZ + 0.35);
+    g.add(p);
+  },
+
+  shelf(THREE, g, mats, ctx, roomId, wallZ) {
+    const shelf = bookshelf(THREE, mats);
+    shelf.position.set(-0.5, 0, wallZ + 0.18);
+    anchor(ctx, shelf, `${roomId}.shelf`);
+    g.add(shelf);
+
+    g.add(box(THREE, 1.2, 0.02, 0.95, mats.rug, 0.55, 0.07, wallZ + 0.9));
+    const stand = new THREE.Group();
+    stand.add(mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.03, 14), mats.metalMatte, 0, 0.02, 0));
+    stand.add(box(THREE, 0.025, 1.42, 0.025, mats.metalMatte, 0, 0.72, 0));
+    stand.add(box(THREE, 0.025, 0.025, 0.24, mats.metalMatte, 0, 1.42, 0.1));
+    stand.add(mesh(new THREE.SphereGeometry(0.05, 10, 8), mats.plasterDark, 0, 1.44, 0.24));
+    stand.add(box(THREE, 0.38, 0.03, 0.3, mats.oak, 0.38, 1.1, -0.05));
+    stand.add(box(THREE, 0.02, 0.4, 0.02, mats.metalMatte, 0.38, 0.9, -0.05));
+    stand.position.set(0.55, 0, wallZ + 0.8);
+    anchor(ctx, stand, `${roomId}.stand`);
+    g.add(stand);
+
+    const stool = new THREE.Group();
+    stool.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), mats.linen, 0, 0.62, 0));
+    stool.add(box(THREE, 0.04, 0.6, 0.04, mats.oak, 0, 0.3, 0));
+    stool.position.set(0.55, 0, wallZ + 1.25);
+    g.add(stool);
+  },
+
+  reading(THREE, g, mats, ctx, roomId, wallZ) {
+    const table = new THREE.Group();
+    table.add(box(THREE, 0.62, 0.04, 0.44, mats.oak, 0, 0.36, 0));
+    for (const [x, z] of [[-0.26, -0.18], [0.26, -0.18], [-0.26, 0.18], [0.26, 0.18]]) {
+      table.add(box(THREE, 0.04, 0.34, 0.04, mats.oak, x, 0.17, z));
+    }
+    table.add(box(THREE, 0.18, 0.03, 0.13, mats.linen, -0.1, 0.395, 0.03));
+    table.add(box(THREE, 0.14, 0.05, 0.18, mats.moss, 0.13, 0.405, -0.05));
+    table.add(box(THREE, 0.16, 0.025, 0.12, mats.cushion, 0.12, 0.44, -0.04));
+    table.position.set(0.25, 0, wallZ + 0.95);
+    anchor(ctx, table, `${roomId}.reading`);
+    g.add(table);
+
+    const arm = new THREE.Group();
+    arm.add(box(THREE, 0.72, 0.36, 0.7, mats.sofa, 0, 0.3, 0));
+    arm.add(box(THREE, 0.72, 0.42, 0.14, mats.sofa, 0, 0.62, -0.28));
+    arm.add(box(THREE, 0.12, 0.3, 0.7, mats.sofa, -0.33, 0.58, 0));
+    arm.add(box(THREE, 0.12, 0.3, 0.7, mats.sofa, 0.33, 0.58, 0));
+    arm.position.set(-0.65, 0, wallZ + 0.65);
+    arm.rotation.y = 0.5;
+    g.add(arm);
+
+    const wall = new THREE.Group();
+    const cards = [
+      [0.36, 0.26, -0.3, 0.12],
+      [0.26, 0.34, 0.08, 0.06],
+      [0.3, 0.22, 0.42, 0.16],
+      [0.24, 0.2, -0.12, -0.24],
+      [0.32, 0.24, 0.3, -0.2],
+    ];
+    wall.add(box(THREE, 1.25, 0.8, 0.03, mats.plasterDark, 0, 0, 0));
+    for (const [w, h, x, y] of cards) {
+      wall.add(box(THREE, w, h, 0.02, mats.photo, x, y, 0.025));
+    }
+    wall.position.set(0.5, 1.5, wallZ + 0.04);
+    anchor(ctx, wall, `${roomId}.wall`);
+    g.add(wall);
+
+    const lamp = new THREE.Group();
+    lamp.add(box(THREE, 0.2, 0.03, 0.2, mats.metalMatte, 0, 0.02, 0));
+    lamp.add(box(THREE, 0.03, 1.35, 0.03, mats.metalMatte, 0, 0.7, 0));
+    lamp.add(mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.18, 12), mats.lampShade, 0, 1.45, 0));
+    lamp.position.set(-1.15, 0, wallZ + 0.25);
+    g.add(lamp);
+  },
+};
+
+/** 工坊附楼：按 layout.bays 依次生成工位，加一间就自动长一间。 */
+function buildWorkshop(THREE, house, mats, ctx) {
+  const { layout } = ctx;
+  const ext = layout.extent;
+  if (!layout.bays.length) return;
+  const g = new THREE.Group();
+  g.name = "workshop";
+  const depth = ext.northZ - ext.southZ;
+  const zc = (ext.northZ + ext.southZ) / 2;
+  const width = ext.eastX - ext.westX;
+  const xc = (ext.eastX + ext.westX) / 2;
+  const corridor = 2 * (ext.northZ - WORKSHOP.corridorZ);
+  const lowH = 1.0;
+
+  hWall(THREE, mats, g, xc, ext.southZ - 0.06, width + 0.24, 0, H, false);
+  vWall(THREE, mats, g, ext.westX - 0.06, zc, depth, 0, H, false);
+  vWall(THREE, mats, g, ext.eastX + 0.06, zc, depth, 0, H, false);
+  windowPane(THREE, mats, g, 1.1, 1.0, ext.eastX + 0.02, 1.45, zc - 0.4, Math.PI / 2);
+  windowPane(THREE, mats, g, 1.1, 1.0, ext.westX - 0.02, 1.45, zc - 0.4, Math.PI / 2);
+
+  // 北侧半墙，留出连廊入口
+  const dl = WORKSHOP.doorX - 0.6;
+  const dr = WORKSHOP.doorX + 0.6;
+  const nz = ext.northZ + 0.06;
+  if (dl > ext.westX) hWall(THREE, mats, g, (ext.westX + dl) / 2, nz, dl - ext.westX, 0, lowH, false);
+  if (dr < ext.eastX) hWall(THREE, mats, g, (dr + ext.eastX) / 2, nz, ext.eastX - dr, 0, lowH, false);
+
+  const eaveY = H + 0.06;
+  g.add(box(THREE, width + 0.6, 0.1, 0.36, mats.exterior, xc, eaveY, ext.southZ - 0.2));
+  g.add(box(THREE, 0.36, 0.1, depth + 0.4, mats.exterior, ext.westX - 0.2, eaveY, zc));
+  g.add(box(THREE, 0.36, 0.1, depth + 0.4, mats.exterior, ext.eastX + 0.2, eaveY, zc));
+
+  for (const bay of layout.bays) {
+    const room = layout.rooms[bay.id];
+    const b = bay.bounds;
+    const floor = box(THREE, b.w - 0.02, 0.06, b.d - 0.02, mats.floor, b.x, 0.03, b.z);
+    mark(floor, { type: "room", roomId: bay.id });
+    g.add(floor);
+
+    if (bay.index > 0) {
+      const px = b.x + b.w / 2;
+      const plen = depth - corridor;
+      vWall(THREE, mats, g, px, ext.southZ + plen / 2, plen, 0, 1.3, true);
+    }
+
+    const local = new THREE.Group();
+    local.position.set(b.x, 0, b.z);
+    const furnish = BAY_FURNISH[room.kind];
+    if (furnish) {
+      furnish(THREE, local, mats, ctx, bay.id, -b.d / 2);
+    } else {
+      console.warn(`[sections] 工位 ${bay.id} 的 kind「${room.kind}」没有对应陈设`);
+      const p = plant(THREE, mats, 1);
+      p.position.set(0, 0, -b.d / 2 + 0.5);
+      local.add(p);
+    }
+    g.add(local);
+  }
 
   house.add(g);
 }
 
-function buildBedroom(THREE, house, mats) {
+function buildBedroom(THREE, house, mats, ctx) {
   const g = new THREE.Group();
   g.position.set(-3.7, 0, 0.5);
 
@@ -540,7 +743,7 @@ function buildBedroom(THREE, house, mats) {
   bed.add(box(THREE, 0.5, 0.14, 0.32, mats.linen, 0.38, 0.5, -0.78));
   bed.add(box(THREE, 1.55, 0.55, 0.08, mats.oak, 0, 0.5, -1.02));
   bed.position.set(-0.85, 0, 0.05);
-  mark(bed, { type: "hotspot", roomId: "bedroom", contentIds: ["daily-photos", "image-show"] });
+  anchor(ctx, bed, "bedroom.bed");
   g.add(bed);
 
   g.add(box(THREE, 0.4, 0.48, 0.4, mats.oak, -1.75, 0.24, -0.85));
@@ -566,7 +769,7 @@ function buildBedroom(THREE, house, mats) {
     f.rotation.y = -Math.PI / 2;
     frames.add(f);
   }
-  mark(frames, { type: "hotspot", roomId: "bedroom", contentIds: ["daily-photos", "image-show"] });
+  anchor(ctx, frames, "bedroom.frames");
   g.add(frames);
 
   const cam = new THREE.Group();
@@ -579,7 +782,7 @@ function buildBedroom(THREE, house, mats) {
   house.add(g);
 }
 
-function buildBalcony(THREE, house, mats) {
+function buildBalcony(THREE, house, mats, ctx) {
   const g = new THREE.Group();
   g.position.set(-3.7, 0, 3.6);
 
@@ -599,14 +802,14 @@ function buildBalcony(THREE, house, mats) {
   chair(0.7, 0.35, -0.8);
 
   const map = box(THREE, 0.32, 0.01, 0.22, mats.moss, 0.2, 0.56, 0.08);
-  mark(map, { type: "hotspot", roomId: "balcony", contentIds: ["tour-map", "plan-100"] });
+  anchor(ctx, map, "balcony.map");
   g.add(map);
 
   const tripod = new THREE.Group();
   tripod.add(box(THREE, 0.03, 0.95, 0.03, mats.metalMatte, 0, 0.48, 0));
   tripod.add(box(THREE, 0.16, 0.05, 0.1, mats.metalMatte, 0, 0.98, 0));
   tripod.position.set(-1.55, 0, 0.85);
-  mark(tripod, { type: "hotspot", roomId: "balcony", contentIds: ["daily-photos", "image-show"] });
+  anchor(ctx, tripod, "balcony.tripod");
   g.add(tripod);
 
   const p1 = plant(THREE, mats, 1.05);
@@ -619,7 +822,7 @@ function buildBalcony(THREE, house, mats) {
   house.add(g);
 }
 
-function buildLiving(THREE, house, mats) {
+function buildLiving(THREE, house, mats, ctx) {
   const g = new THREE.Group();
   g.position.set(1.0, 0, 1.3);
 
@@ -635,7 +838,7 @@ function buildLiving(THREE, house, mats) {
   sofa.add(box(THREE, 0.42, 0.12, 0.36, mats.moss, 0.4, 0.58, -0.02));
   sofa.position.set(-0.35, 0, 1.35);
   sofa.rotation.y = Math.PI;
-  mark(sofa, { type: "hotspot", roomId: "living", contentIds: ["daily-lyric-learning"] });
+  anchor(ctx, sofa, "living.sofa");
   g.add(sofa);
 
   const table = box(THREE, 0.95, 0.06, 0.55, mats.oak, -0.3, 0.32, 0.25);
@@ -650,7 +853,7 @@ function buildLiving(THREE, house, mats) {
   player.add(mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 20), mats.metalMatte, 0, 0.09, 0));
   player.position.set(-1.55, 0.48, -0.15);
   g.add(box(THREE, 1.15, 0.42, 0.38, mats.oak, -1.55, 0.21, -0.15));
-  mark(player, { type: "hotspot", roomId: "living", contentIds: ["daily-lyric-learning"] });
+  anchor(ctx, player, "living.player");
   g.add(player);
 
   const speakerL = box(THREE, 0.22, 0.55, 0.2, mats.teak, -2.05, 0.35, 1.55);
@@ -662,7 +865,7 @@ function buildLiving(THREE, house, mats) {
   tv.add(box(THREE, 1.35, 0.72, 0.05, mats.screen, 0, 0.55, 0));
   tv.add(box(THREE, 1.5, 0.38, 0.36, mats.oak, 0, 0.19, 0.05));
   tv.position.set(-0.2, 0, -1.85);
-  mark(tv, { type: "hotspot", roomId: "living", contentIds: ["video-notes", "drama-analysis"] });
+  anchor(ctx, tv, "living.tv");
   g.add(tv);
 
   const floorLamp = new THREE.Group();
@@ -697,12 +900,12 @@ function buildKitchen(THREE, house, mats) {
   house.add(g);
 }
 
-function buildDining(THREE, house, mats) {
+function buildDining(THREE, house, mats, ctx) {
   const g = new THREE.Group();
   g.position.set(4.7, 0, 0.3);
 
   const table = box(THREE, 1.15, 0.06, 0.75, mats.oak, 0, 0.74, 0);
-  mark(table, { type: "hotspot", roomId: "dining", contentIds: ["audio-workshop", "my-podcast"] });
+  anchor(ctx, table, "dining.table");
   g.add(table);
   g.add(box(THREE, 0.08, 0.72, 0.08, mats.oak, -0.45, 0.36, -0.28));
   g.add(box(THREE, 0.08, 0.72, 0.08, mats.oak, 0.45, 0.36, -0.28));
@@ -800,19 +1003,29 @@ export function createPathLine(THREE, points) {
   return { line, curve };
 }
 
-export function createWorld(THREE) {
+export function createWorld(THREE, layout) {
   const root = new THREE.Group();
   const mats = createMaterials(THREE);
-  buildExterior(THREE, root, mats);
-  const house = buildStructure(THREE, root, mats);
-  buildStudy(THREE, house, mats);
-  buildBedroom(THREE, house, mats);
-  buildBalcony(THREE, house, mats);
-  buildLiving(THREE, house, mats);
+  const ctx = { layout, built: new Set() };
+  buildExterior(THREE, root, mats, layout.extent);
+  const house = buildStructure(THREE, root, mats, layout);
+  buildTeaRoom(THREE, house, mats);
+  buildBedroom(THREE, house, mats, ctx);
+  buildBalcony(THREE, house, mats, ctx);
+  buildLiving(THREE, house, mats, ctx);
   buildKitchen(THREE, house, mats);
-  buildDining(THREE, house, mats);
+  buildDining(THREE, house, mats, ctx);
   buildBath(THREE, house, mats);
   buildHall(THREE, house, mats);
+  buildWalkway(THREE, house, mats);
+  buildWorkshop(THREE, house, mats, ctx);
+
+  for (const anchorId of Object.keys(layout.registry.anchors)) {
+    if (!ctx.built.has(anchorId) && layout.registry.sectionsAt(anchorId).length) {
+      console.warn(`[sections] 锚点 ${anchorId} 上有栏目，但场景里没有对应家具；只会出现在目录和房间列表里`);
+    }
+  }
+
   const character = createCharacter(THREE, mats);
   root.add(character);
   return { root, mats, house, character };

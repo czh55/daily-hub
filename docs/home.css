@@ -60,20 +60,19 @@ body {
   opacity: 0.28;
 }
 
-.label3d-track {
-  font-size: 14px;
-  letter-spacing: 0.28em;
-  color: rgba(212, 198, 178, 0.22);
-  opacity: 0;
+.label3d-bay {
+  font-size: 11px;
+  color: rgba(212, 198, 178, 0.66);
+}
+
+.label3d-zone {
+  font-size: 15px;
+  letter-spacing: 0.32em;
+  color: rgba(212, 198, 178, 0.9);
   transition: opacity 0.35s ease, color 0.2s ease;
 }
 
-.label3d-track.is-shown {
-  opacity: 1;
-  color: rgba(212, 198, 178, 0.92);
-}
-
-.label3d-track.is-hot {
+.label3d-zone.is-hot {
   color: var(--ink);
 }
 

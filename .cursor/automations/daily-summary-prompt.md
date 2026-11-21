@@ -9,7 +9,8 @@ cd daily-hub && python3 scripts/generate.py
 ```
 
 该脚本会：
-- 从 `data/config.json` 读取子页面配置
+- 从 `docs/data/sections.json` 读取栏目（唯一数据源，3D 首页也读它），从 `data/config.json` 读取站点标题
+- 同步 `README.md` 中 `<!-- sections:start -->` 与 `<!-- sections:end -->` 之间的栏目表
 - 依次 HTTP GET 每个子页面的 URL
 - 从返回的 HTML 中提取标题和正文摘要
 - 渲染 `templates/hub.html` 模板生成卡片目录
@@ -25,6 +26,7 @@ cd daily-hub && python3 scripts/generate.py
 - `docs/feed.json` — 3D 首页摘要源已刷新
 - `docs/archive/YYYY-MM-DD.html` — 归档副本已生成
 - `data/history.json` — 历史记录已追加
+- `README.md` — 栏目表与 sections.json 一致
 - `docs/index.html` — 3D 房子首页保持不动
 
 ### 3. 提交并推送

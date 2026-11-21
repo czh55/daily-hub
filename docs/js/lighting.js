@@ -22,7 +22,7 @@ function point(THREE, color, intensity, distance, x, y, z, decay = 2) {
   return light;
 }
 
-export function createLightRig(THREE, scene, world) {
+export function createLightRig(THREE, scene, world, layout) {
   const hemi = new THREE.HemisphereLight(0x4a5a78, 0x2a2014, 3.8);
   scene.add(hemi);
 
@@ -36,13 +36,13 @@ export function createLightRig(THREE, scene, world) {
   const sun = new THREE.DirectionalLight(0x8a7860, 2.1);
   sun.position.set(-14, 9.5, 4.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 40;
-  sun.shadow.camera.left = -16;
-  sun.shadow.camera.right = 16;
-  sun.shadow.camera.top = 14;
-  sun.shadow.camera.bottom = -14;
+  sun.shadow.camera.far = 48;
+  sun.shadow.camera.left = -22;
+  sun.shadow.camera.right = 22;
+  sun.shadow.camera.top = 20;
+  sun.shadow.camera.bottom = -20;
   sun.shadow.bias = -0.00035;
   sun.shadow.intensity = 0.72;
   scene.add(sun);
@@ -74,9 +74,16 @@ export function createLightRig(THREE, scene, world) {
   add("roomFill", roomFill, "global", null, 0.12, 1.7);
 
   // 基础光 decay 更软，铺开房间；功能光 decay 2，只打需求面
-  add("study.base", point(THREE, WARM, 0.55, 8.5, -3.7, 1.85, -3.1, 1.2), "base", "study", 0.55, 14);
-  add("study.task", point(THREE, WARM, 0.7, 3.4, -4.82, 1.12, -2.9, 2), "task", "study", 0.7, 20);
-  add("study.mood", point(THREE, WARM, 0.3, 2.8, -2.85, 0.42, -4.95, 1.6), "mood", "study", 0.3, 7);
+  add("tea.base", point(THREE, WARM, 0.4, 7.5, -3.7, 1.85, -3.1, 1.2), "base", "tea", 0.4, 10);
+  add("tea.task", point(THREE, WARM, 0.45, 2.8, -5.75, 1.25, -1.35, 2), "task", "tea", 0.45, 14);
+  add("tea.mood", point(THREE, WARM, 0.2, 2.2, -4.95, 0.5, -2.05, 1.6), "mood", "tea", 0.2, 6);
+
+  for (const bay of layout?.bays || []) {
+    const { x, z, d } = bay.bounds;
+    const wallZ = z - d / 2;
+    add(`${bay.id}.base`, point(THREE, WARM, 0.45, 6.5, x, 1.85, z, 1.2), "base", bay.id, 0.45, 12);
+    add(`${bay.id}.task`, point(THREE, WARM, 0.55, 3.2, x - 0.3, 1.2, wallZ + 0.7, 2), "task", bay.id, 0.55, 18);
+  }
 
   add("bedroom.base", point(THREE, WARM, 0.4, 6.5, -3.7, 1.8, 0.5, 1.2), "base", "bedroom", 0.4, 8);
   add("bedroom.task", point(THREE, WARM, 0.55, 3.0, -5.45, 0.78, -0.35, 2), "task", "bedroom", 0.55, 14);

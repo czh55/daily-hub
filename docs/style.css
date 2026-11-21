@@ -117,15 +117,8 @@ body {
   margin: 0 auto;
   padding: var(--space-3);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-  gap: var(--space-3) var(--space-2);
-  align-items: start;
-}
-
-@media (min-width: 960px) {
-  .hub {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
 }
 
 .hub-room {
@@ -147,6 +140,30 @@ body {
 .hub-room-list {
   display: flex;
   flex-direction: column;
+}
+
+.hub-room-list.hub-room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: var(--space-3) var(--space-2);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .hub-room-list.hub-room-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.hub-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  scroll-margin-top: 56px;
+}
+
+.hub-group[hidden] {
+  display: none;
 }
 
 .hub-track {

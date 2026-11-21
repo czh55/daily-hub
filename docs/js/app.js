@@ -1,19 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import {
-  AUTHOR,
-  CONTENTS,
-  DAY_STOPS,
-  GOD_VIEW,
-  ROOM_CAMERAS,
-  ROOMS,
-  TRACKS,
-  TRACK_MARKERS,
-  TRACK_ORDER,
-  facetLabel,
-  groupIdsByTrack,
-} from "./config.js";
+import { AUTHOR, DEFAULT_STOP_ID, GOD_VIEW, facetLabel, loadLayout } from "./config.js";
 import { createLightRig } from "./lighting.js";
 import { createPathLine, createSky, createWorld } from "./world.js";
 
@@ -75,6 +63,18 @@ class Home {
     }
 
     try {
+      this.layout = await loadLayout();
+    } catch (err) {
+      console.error(err);
+      this.fail("栏目数据没读到，先看卡片目录。");
+      return;
+    }
+    this.rooms = this.layout.rooms;
+    this.stops = this.layout.stops;
+    this.registry = this.layout.registry;
+    this.defaultStop = Math.max(0, this.stops.findIndex((s) => s.id === DEFAULT_STOP_ID));
+
+    try {
       this.buildScene();
     } catch (err) {
       console.error(err);
@@ -86,9 +86,9 @@ class Home {
     this.feedSnippets = snippetsFromFeed(feed);
     this.buildHud();
     this.bind();
-    this.placeCharacter(DAY_STOPS[10].stand);
+    this.placeCharacter(this.stops[this.defaultStop].stand);
     this.setMoment("下午 · 蓝调时刻");
-    this.highlightStop(10, false);
+    this.highlightStop(this.defaultStop, false);
     this.loop();
     requestAnimationFrame(() => $("loader").classList.add("is-done"));
     setTimeout(() => $("hint").classList.add("is-gone"), 7000);
@@ -97,12 +97,12 @@ class Home {
   buildScene() {
     const wrap = $("canvas-wrap");
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(0x101820, 34, 64);
+    this.scene.fog = new THREE.Fog(0x101820, 44, 80);
     this.scene.add(createSky(THREE));
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 80);
+    this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
     this.camera.position.set(...GOD_VIEW.position);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -132,17 +132,17 @@ class Home {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
     this.controls.minDistance = 4.5;
-    this.controls.maxDistance = 28;
+    this.controls.maxDistance = 36;
     this.controls.minPolarAngle = 0.16;
     this.controls.maxPolarAngle = 1.12;
     this.controls.enablePan = false;
     this.controls.update();
 
-    const world = createWorld(THREE);
+    const world = createWorld(THREE, this.layout);
     this.world = world;
     this.scene.add(world.root);
     this.character = world.character;
-    this.lights = createLightRig(THREE, this.scene, world);
+    this.lights = createLightRig(THREE, this.scene, world, this.layout);
 
     const pathPts = this.fullPathPoints();
     const path = createPathLine(THREE, pathPts);
@@ -155,55 +155,43 @@ class Home {
 
   addRoomLabels() {
     this.labels = [];
-    this.trackLabels = [];
-    for (const room of Object.values(ROOMS)) {
+    for (const room of Object.values(this.rooms)) {
       if (room.id === "hall") continue;
       const el = document.createElement("div");
-      el.className = "label3d";
-      if (room.id === "study") {
-        el.innerHTML = `<span class="label3d-name">${room.name}</span><span class="label3d-sub">${room.life}</span>`;
-      } else {
-        el.textContent = room.name;
-      }
+      el.className = room.zone === "workshop" ? "label3d label3d-bay" : "label3d";
+      el.textContent = room.name;
       const obj = new CSS2DObject(el);
       obj.position.set(room.bounds.x, 2.05, room.bounds.z);
       this.scene.add(obj);
-      this.labels.push({ el, roomId: room.id });
+      this.labels.push({ el, roomId: room.id, zone: room.zone });
     }
-    for (const marker of TRACK_MARKERS) {
-      const track = TRACKS[marker.track];
+
+    this.zoneLabel = null;
+    const ext = this.layout.extent;
+    const zone = this.registry.zones.workshop;
+    const bayNames = this.layout.bays.map((b) => this.rooms[b.id].name.replace(/间$/, ""));
+    if (zone && bayNames.length) {
       const el = document.createElement("div");
-      el.className = "label3d label3d-track";
-      el.textContent = track.name;
+      el.className = "label3d label3d-zone";
+      el.innerHTML = `<span class="label3d-name">${zone.name}</span><span class="label3d-sub">${bayNames.join(" · ")}</span>`;
       const obj = new CSS2DObject(el);
-      obj.position.set(...marker.position);
+      obj.position.set((ext.eastX + ext.westX) / 2, 3.3, ext.southZ - 0.2);
       this.scene.add(obj);
-      this.trackLabels.push({ el, track: marker.track, obj });
+      this.zoneLabel = { el, zone: "workshop" };
     }
-    this.updateTrackLabels();
+    this.updateZoneLabel();
   }
 
-  updateTrackLabels(contentIds) {
-    const inStudy =
-      (this.mode === "room" && this.currentRoom === "study") ||
-      (this.mode === "tour" && DAY_STOPS[this.tourIndex]?.roomId === "study");
-    const active = new Set();
-    for (const id of contentIds || []) {
-      const track = CONTENTS[id]?.track;
-      if (track) active.add(track);
-    }
-    for (const label of this.trackLabels) {
-      const on = inStudy && active.size === 1 && active.has(label.track);
-      label.el.classList.toggle("is-shown", on);
-    }
-    const studyLabel = this.labels.find((l) => l.roomId === "study");
-    if (studyLabel) studyLabel.el.classList.toggle("is-dim", inStudy);
+  updateZoneLabel() {
+    if (!this.zoneLabel) return;
+    const inside = this.mode !== "god" && this.rooms[this.currentRoom]?.zone === "workshop";
+    this.zoneLabel.el.classList.toggle("is-dim", inside);
   }
 
   fullPathPoints() {
     const pts = [];
     let last = null;
-    for (const stop of DAY_STOPS) {
+    for (const stop of this.stops) {
       for (const [x, z] of stop.via) {
         const p = new THREE.Vector3(x, 0.02, z);
         if (!last || last.distanceTo(p) > 0.05) pts.push(p);
@@ -219,7 +207,7 @@ class Home {
   buildHud() {
     const box = $("stops");
     box.innerHTML = "";
-    DAY_STOPS.forEach((stop, i) => {
+    this.stops.forEach((stop, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "stop";
@@ -305,12 +293,11 @@ class Home {
       }
     });
     const roomId = obj.userData.roomId;
-    const track = obj.userData.track;
     for (const label of this.labels) {
       label.el.classList.toggle("is-hot", on && label.roomId === roomId);
     }
-    for (const label of this.trackLabels || []) {
-      label.el.classList.toggle("is-hot", on && label.track === track);
+    if (this.zoneLabel) {
+      this.zoneLabel.el.classList.toggle("is-hot", on && this.rooms[roomId]?.zone === this.zoneLabel.zone);
     }
   }
 
@@ -322,56 +309,40 @@ class Home {
     if (!obj) return;
     this.tourPlaying = false;
     $("btn-tour").classList.remove("is-on");
-    this.enterRoom(obj.userData.roomId, obj.userData.contentIds);
+    const anchorId = obj.userData.anchorId;
+    this.enterRoom(obj.userData.roomId, anchorId ? this.registry.sectionsAt(anchorId) : null);
   }
 
   enterRoom(roomId, contentIds) {
-    const cam = ROOM_CAMERAS[roomId];
-    if (!cam) return;
+    const room = this.rooms[roomId];
+    if (!room?.camera) return;
+    const cam = room.camera;
     this.mode = "room";
     this.currentRoom = roomId;
     $("btn-god").classList.remove("is-on");
     this.animateCamera(cam.position, cam.target, 1.15);
     this.lights.play("room", roomId, 1.15);
-    const stop = DAY_STOPS.find((s) => s.roomId === roomId && (contentIds?.length ? contentIds.some((id) => s.contentIds.includes(id)) : true))
-      || DAY_STOPS.find((s) => s.roomId === roomId);
-    const ids = contentIds?.length ? contentIds : this.contentsForRoom(roomId);
-    this.updateTrackLabels(ids);
-    const trackTitle = this.singleTrackName(ids);
+    this.updateZoneLabel();
+    const stop = this.stops.find((s) => s.roomId === roomId && (contentIds?.length ? contentIds.some((id) => s.contentIds.includes(id)) : true))
+      || this.stops.find((s) => s.roomId === roomId);
+    const ids = contentIds?.length ? contentIds : this.registry.sectionsInRoom(roomId);
     if (stop) {
       this.placeCharacter(stop.stand);
       this.openPanel({
         ...stop,
-        title: contentIds?.length && trackTitle ? trackTitle : (contentIds?.length ? stop.title : ROOMS[roomId].name),
-        narrative: contentIds?.length ? stop.narrative : ROOMS[roomId].life,
+        title: contentIds?.length ? stop.title : room.name,
+        narrative: contentIds?.length ? stop.narrative : room.life,
       }, ids);
-      const idx = DAY_STOPS.indexOf(stop);
-      this.highlightStop(idx, false);
+      this.highlightStop(this.stops.indexOf(stop), false);
     } else {
       this.openPanel({
         time: "",
-        title: trackTitle || ROOMS[roomId].name,
+        title: room.name,
         roomId,
-        narrative: ROOMS[roomId].life,
+        narrative: room.life,
         contentIds: ids,
       }, ids);
     }
-  }
-
-  contentsForRoom(roomId) {
-    const rank = (id) => {
-      const i = TRACK_ORDER.indexOf(CONTENTS[id]?.track);
-      return i === -1 ? 99 : i;
-    };
-    return Object.values(CONTENTS)
-      .filter((c) => c.rooms.includes(roomId))
-      .sort((a, b) => rank(a.id) - rank(b.id))
-      .map((c) => c.id);
-  }
-
-  singleTrackName(ids) {
-    const groups = groupIdsByTrack(ids).filter((g) => g.track);
-    return groups.length === 1 && groups[0].ids.length === ids.length ? groups[0].track.name : "";
   }
 
   toGod() {
@@ -383,13 +354,14 @@ class Home {
     $("btn-tour").classList.remove("is-on");
     this.animateCamera(GOD_VIEW.position, GOD_VIEW.target, 1.25);
     this.lights.play("god", null, 1.25);
-    this.placeCharacter(DAY_STOPS[10].stand);
+    const rest = this.stops[this.defaultStop];
+    this.placeCharacter(rest.stand);
     this.setMoment("下午 · 蓝调时刻");
-    $("tl-now").textContent = "17:40 · 蓝调";
+    $("tl-now").textContent = `${rest.time} · ${rest.title}`;
     $("tl-desc").textContent = "默认停在下午，房子内外都被最后一层天光看见。";
     $("panel").classList.remove("is-open");
-    this.highlightStop(10, false);
-    this.updateTrackLabels();
+    this.highlightStop(this.defaultStop, false);
+    this.updateZoneLabel();
   }
 
   toggleTour() {
@@ -405,11 +377,11 @@ class Home {
   }
 
   async runTourFrom(start) {
-    for (let i = start; i < DAY_STOPS.length; i += 1) {
+    for (let i = start; i < this.stops.length; i += 1) {
       if (!this.tourPlaying) return;
       await this.goStop(i, true);
       if (!this.tourPlaying) return;
-      await this.wait(i === DAY_STOPS.length - 1 ? 2200 : 2600);
+      await this.wait(i === this.stops.length - 1 ? 2200 : 2600);
     }
     this.tourPlaying = false;
     $("btn-tour").classList.remove("is-on");
@@ -423,14 +395,14 @@ class Home {
   }
 
   goStop(index, walk) {
-    const stop = DAY_STOPS[index];
+    const stop = this.stops[index];
     this.tourIndex = index;
     this.mode = "tour";
     this.currentRoom = stop.roomId;
     $("btn-god").classList.remove("is-on");
     this.highlightStop(index, true);
     this.openPanel(stop, stop.contentIds);
-    this.updateTrackLabels(stop.contentIds);
+    this.updateZoneLabel();
     this.animateCamera(stop.camera, stop.lookAt, 1.2);
     this.lights.play("room", stop.roomId, 1.2);
     if (walk) {
@@ -449,11 +421,12 @@ class Home {
     if (current) {
       current.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
     }
-    if (updateHead && DAY_STOPS[index]) {
-      const s = DAY_STOPS[index];
+    if (updateHead && this.stops[index]) {
+      const s = this.stops[index];
+      const room = this.rooms[s.roomId];
       $("tl-now").textContent = `${s.time} · ${s.title}`;
-      $("tl-desc").textContent = `${ROOMS[s.roomId].name} · ${ROOMS[s.roomId].life}`;
-      this.setMoment(`${s.time} · ${ROOMS[s.roomId].name}`);
+      $("tl-desc").textContent = `${room.name} · ${room.life}`;
+      this.setMoment(`${s.time} · ${room.name}`);
     }
   }
 
@@ -466,8 +439,9 @@ class Home {
   }
 
   openPanel(stop, contentIds) {
-    const room = ROOMS[stop.roomId];
-    $("panel-kicker").textContent = [stop.time, room?.name].filter(Boolean).join(" · ");
+    const room = this.rooms[stop.roomId];
+    const zone = room?.zone === "workshop" ? this.registry.zones.workshop?.name : "";
+    $("panel-kicker").textContent = [stop.time, zone, room?.name].filter(Boolean).join(" · ");
     $("panel-title").textContent = stop.title || room?.name || "";
     $("panel-story").textContent = stop.narrative || room?.life || "";
     const box = $("panel-links");
@@ -479,17 +453,17 @@ class Home {
       p.textContent = "这一段只属于生活本身，没有对外分享的条目。动线还在往前走。";
       box.appendChild(p);
     } else {
-      const groups = groupIdsByTrack(ids);
+      const groups = this.groupByRoom(ids, stop.roomId);
       const showHeads = groups.length > 1;
       for (const group of groups) {
-        if (showHeads && group.track) {
+        if (showHeads) {
           const head = document.createElement("p");
           head.className = "link-track";
-          head.textContent = group.track.name;
+          head.textContent = this.rooms[group.roomId]?.name || "";
           box.appendChild(head);
         }
         for (const id of group.ids) {
-          const c = CONTENTS[id];
+          const c = this.registry.sections[id];
           if (!c) continue;
           const a = document.createElement("a");
           a.className = "link";
@@ -506,6 +480,19 @@ class Home {
       }
     }
     $("panel").classList.add("is-open");
+  }
+
+  /** 一个栏目可能挂在多个房间；优先归到当前房间，否则归到它的第一个房间。 */
+  groupByRoom(ids, preferRoomId) {
+    const groups = [];
+    for (const id of ids) {
+      const rooms = this.registry.sections[id]?.rooms || [];
+      const roomId = rooms.includes(preferRoomId) ? preferRoomId : rooms[0];
+      let g = groups.find((x) => x.roomId === roomId);
+      if (!g) groups.push((g = { roomId, ids: [] }));
+      g.ids.push(id);
+    }
+    return groups;
   }
 
   placeCharacter([x, z]) {
