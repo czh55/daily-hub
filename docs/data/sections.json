@@ -6,7 +6,7 @@
   "rooms": [
     { "id": "bedroom", "zone": "home", "name": "卧室", "life": "一天的两端" },
     { "id": "bath", "zone": "home", "name": "卫生间", "life": "把一天洗干净再开始" },
-    { "id": "kitchen", "zone": "home", "name": "厨房", "life": "两次认真对待食物" },
+    { "id": "kitchen", "zone": "home", "name": "厨房", "life": "认真对待食物，也看看菜价" },
     { "id": "dining", "zone": "home", "name": "餐厅", "life": "一个人吃，耳机里有别人" },
     { "id": "living", "zone": "home", "name": "客厅", "life": "声音和影像" },
     { "id": "balcony", "zone": "home", "name": "阳台", "life": "蓝调时刻" },
@@ -19,6 +19,7 @@
   "anchors": [
     { "id": "bedroom.bed", "room": "bedroom" },
     { "id": "bedroom.frames", "room": "bedroom" },
+    { "id": "kitchen.board", "room": "kitchen" },
     { "id": "dining.table", "room": "dining" },
     { "id": "living.sofa", "room": "living" },
     { "id": "living.player", "room": "living" },
@@ -296,6 +297,18 @@
       "anchors": ["culture.wall"],
       "flow": "loop",
       "media": ["text"]
+    },
+    {
+      "id": "price-pulse",
+      "name": "价格脉搏",
+      "nameEn": "Price Pulse",
+      "url": "https://chenzhiheng.cn/price-pulse/",
+      "emoji": "📈",
+      "description": "价格脉搏 · 用真实价格抽样理解世界",
+      "fallback": "能源、金属、粮食、住房的价格走势，每日一段观察。",
+      "anchors": ["kitchen.board"],
+      "flow": "in",
+      "media": ["text", "image"]
     }
   ]
 }

@@ -20,7 +20,7 @@
 |------|------|----------|
 | 卧室 | 一天的两端 | 摄影分享 / 图片画廊 |
 | 卫生间 | 把一天洗干净再开始 | 生活场景 |
-| 厨房 | 两次认真对待食物 | 生活场景 |
+| 厨房 | 认真对待食物，也看看菜价 | 价格脉搏 |
 | 餐厅 | 一个人吃，耳机里有别人 | 播客记录 / 才岁播客 |
 | 客厅 | 声音和影像 | 音乐 / 歌词 / 视频总结墙 / 影视记录 |
 | 阳台 | 蓝调时刻 | 摄影分享 / 图片画廊 / 旅行攻略 / 一百件事 |
@@ -61,6 +61,7 @@
 | Substack Notes | 工坊 · 修养间 | https://chenzhiheng.cn/substack-notes/ |
 | Daily Design | 工坊 · 修养间 | https://chenzhiheng.cn/daily-design/ |
 | Anything Criticism | 工坊 · 修养间 | https://chenzhiheng.cn/anything-criticism/ |
+| Price Pulse | 主屋 · 厨房 | https://chenzhiheng.cn/price-pulse/ |
 <!-- sections:end -->
 
 ## 分类维度

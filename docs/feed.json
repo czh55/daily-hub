@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-21 18:07:27",
-  "date": "2026-11-21",
+  "generated_at": "2026-11-29 13:06:12",
+  "date": "2026-11-29",
   "pages": [
     {
       "id": "daily-photos",
@@ -67,9 +67,9 @@
       "name": "My Podcast",
       "url": "https://chenzhiheng.cn/my_podcast/",
       "description": "才岁播客",
-      "snippet": "才岁",
+      "snippet": "红豆牛奶不加糖：一档关于变化的播客。AI 在变，年龄在变，身份在变。把变化讲清楚，焦虑就少一点。",
       "error": "",
-      "updated_at": "标题: 才岁播客 · 十年一期",
+      "updated_at": "标题: 红豆牛奶不加糖 · 一档关于变化的播客",
       "room": "dining",
       "rooms": [
         "dining"
@@ -430,6 +430,26 @@
         "text"
       ],
       "facets": "进出 · 文字"
+    },
+    {
+      "id": "price-pulse",
+      "name": "Price Pulse",
+      "url": "https://chenzhiheng.cn/price-pulse/",
+      "description": "价格脉搏 · 用真实价格抽样理解世界",
+      "snippet": "用衣食住行的真实价格，抽样理解世界的变化",
+      "error": "",
+      "updated_at": "标题: 价格脉搏 · Price Pulse",
+      "room": "kitchen",
+      "rooms": [
+        "kitchen"
+      ],
+      "zone": "home",
+      "flow": "in",
+      "media": [
+        "text",
+        "image"
+      ],
+      "facets": "输入 · 文字 · 图片"
     }
   ]
 }

@@ -882,7 +882,7 @@ function buildLiving(THREE, house, mats, ctx) {
   house.add(g);
 }
 
-function buildKitchen(THREE, house, mats) {
+function buildKitchen(THREE, house, mats, ctx) {
   const g = new THREE.Group();
   g.position.set(4.7, 0, 3.4);
 
@@ -897,6 +897,18 @@ function buildKitchen(THREE, house, mats) {
   g.add(box(THREE, 0.58, 1.55, 0.55, mats.plasterDark, 0.88, 0.78, -1.15));
 
   mark(g, { type: "room", roomId: "kitchen" });
+
+  // 冰箱门上的价格板：朝 -x（屋内）一面
+  const board = new THREE.Group();
+  board.add(box(THREE, 0.02, 0.44, 0.38, mats.screen, 0, 0, 0));
+  [0.12, 0.2, 0.15, 0.27, 0.22].forEach((h, i) => {
+    const mat = i === 3 ? mats.lampShade : mats.linen;
+    board.add(box(THREE, 0.015, h, 0.045, mat, -0.015, -0.17 + h / 2, -0.13 + i * 0.065));
+  });
+  board.add(box(THREE, 0.015, 0.05, 0.3, mats.linen, -0.015, 0.16, 0));
+  board.position.set(0.58, 1.1, -1.15);
+  anchor(ctx, board, "kitchen.board");
+  g.add(board);
   house.add(g);
 }
 
@@ -1013,7 +1025,7 @@ export function createWorld(THREE, layout) {
   buildBedroom(THREE, house, mats, ctx);
   buildBalcony(THREE, house, mats, ctx);
   buildLiving(THREE, house, mats, ctx);
-  buildKitchen(THREE, house, mats);
+  buildKitchen(THREE, house, mats, ctx);
   buildDining(THREE, house, mats, ctx);
   buildBath(THREE, house, mats);
   buildHall(THREE, house, mats);
