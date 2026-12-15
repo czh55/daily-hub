@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 13:06:12",
-  "date": "2026-11-29",
+  "generated_at": "2026-12-15 23:07:43",
+  "date": "2026-12-15",
   "pages": [
     {
       "id": "daily-photos",
@@ -47,9 +47,9 @@
       "name": "Audio Workshop",
       "url": "https://chenzhiheng.cn/audio-workshop/",
       "description": "音频工作坊",
-      "snippet": "播客知识墙",
+      "snippet": "",
       "error": "",
-      "updated_at": "标题: 播客知识墙",
+      "updated_at": "标题: 播客记忆宫殿",
       "room": "dining",
       "rooms": [
         "dining"
@@ -106,9 +106,9 @@
       "name": "Video Notes",
       "url": "https://chenzhiheng.cn/video-notes/",
       "description": "视频总结墙",
-      "snippet": "视频总结墙",
+      "snippet": "",
       "error": "",
-      "updated_at": "标题: 视频总结墙 · B站 / 小红书",
+      "updated_at": "标题: 视频笔记记忆宫殿",
       "room": "living",
       "rooms": [
         "living"
@@ -450,6 +450,25 @@
         "image"
       ],
       "facets": "输入 · 文字 · 图片"
+    },
+    {
+      "id": "memory-palace",
+      "name": "Memory Palace",
+      "url": "https://memory-palace.apps.grok.bot/",
+      "description": "咖啡 × 啤酒记忆宫殿 · 数字 PAO 与中文词表挂点",
+      "snippet": "Open this app",
+      "error": "",
+      "updated_at": "标题: An app made with Grok Build",
+      "room": "voice",
+      "rooms": [
+        "voice"
+      ],
+      "zone": "workshop",
+      "flow": "loop",
+      "media": [
+        "text"
+      ],
+      "facets": "进出 · 文字"
     }
   ]
 }

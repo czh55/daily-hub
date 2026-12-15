@@ -32,7 +32,7 @@
 | 房间 | 生活 | 对应分享 |
 |------|------|----------|
 | 硬功间 | 题和工 | 算法题目 / 面试口述 / 技术学习 / 流水线章程 |
-| 开口间 | 练嘴 | 英语四模块 / 语言学习 / 表达系统 / 说透 |
+| 开口间 | 练嘴 | 英语四模块 / 语言学习 / 表达系统 / 说透 / 记忆宫殿 |
 | 修养间 | 眼和笔记 | 笔记与知识 / 每周主题 / Substack 札记 / 审美训练 / 评鉴 |
 
 ### 子页面
@@ -62,6 +62,7 @@
 | Daily Design | 工坊 · 修养间 | https://chenzhiheng.cn/daily-design/ |
 | Anything Criticism | 工坊 · 修养间 | https://chenzhiheng.cn/anything-criticism/ |
 | Price Pulse | 主屋 · 厨房 | https://chenzhiheng.cn/price-pulse/ |
+| Memory Palace | 工坊 · 开口间 | https://memory-palace.apps.grok.bot/ |
 <!-- sections:end -->
 
 ## 分类维度

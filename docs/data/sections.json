@@ -309,6 +309,18 @@
       "anchors": ["kitchen.board"],
       "flow": "in",
       "media": ["text", "image"]
+    },
+    {
+      "id": "memory-palace",
+      "name": "记忆宫殿",
+      "nameEn": "Memory Palace",
+      "url": "https://memory-palace.apps.grok.bot/",
+      "emoji": "🏛️",
+      "description": "咖啡 × 啤酒记忆宫殿 · 数字 PAO 与中文词表挂点",
+      "fallback": "数字编成画面，中文按语义住进咖啡馆和啤酒馆。",
+      "anchors": ["voice.shelf"],
+      "flow": "loop",
+      "media": ["text"]
     }
   ]
 }
